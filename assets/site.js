@@ -125,7 +125,7 @@ function lightbox(items, at = 0) { // items: {image, caption} or {video}
   const body = d.querySelector(".lb-body");
   const show = k => { at = (k + items.length) % items.length; const x = items[at];
     body.innerHTML = x.video ? `<iframe src="https://www.youtube-nocookie.com/embed/${x.video}?autoplay=1&amp;rel=0" title="A Vision of Here" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`
-      : `<figure><img src="${esc(x.image)}" alt="${esc(x.caption || "Nevada Theatre")}"><figcaption>${esc(x.caption || "")}<span>${at + 1} of ${items.length}</span></figcaption></figure>`; };
+      : `<figure><img src="${esc(x.image)}" alt="${esc(x.alt || x.caption || "Nevada Theatre")}"><figcaption>${esc(x.caption || "")}<span>${at + 1} of ${items.length}</span></figcaption></figure>`; };
   const close = () => { d.classList.remove("on"); setTimeout(() => { d.close(); d.remove(); }, calm() ? 0 : 300); };
   d.addEventListener("click", e => { if (e.target.closest(".lb-prev")) show(at - 1); else if (e.target.closest(".lb-next")) show(at + 1); else if (!e.target.closest("img,iframe,figcaption")) close(); });
   d.addEventListener("keydown", e => { if (items.length > 1 && e.key === "ArrowLeft") show(at - 1); if (items.length > 1 && e.key === "ArrowRight") show(at + 1); });
@@ -244,8 +244,8 @@ const PAGES = {
     const g = await (await fetch("data/gallery.json", { cache: "no-cache" })).json();
     const el = document.getElementById("gallery"), full = document.getElementById("gallery-full"), P = g.photos;
     const grid = P.slice(0, P.length > 3 ? P.length - P.length % 3 : P.length); // whole rows of three; every photo is also shown large below
-    el.innerHTML = grid.map((p, k) => `<button class="tile" data-k="${k}" aria-label="Enlarge photo ${k + 1}"><span><img src="${esc(p.image)}" alt="${esc(p.caption || "Nevada Theatre")}"></span></button>`).join("");
-    full.innerHTML = P.map((p, k) => `<figure><img data-k="${k}" src="${esc(p.image)}" alt="${esc(p.caption || "Nevada Theatre")}" loading="lazy">${p.caption ? `<figcaption>${esc(p.caption)}</figcaption>` : ""}</figure>`).join("");
+    el.innerHTML = grid.map((p, k) => `<button class="tile" data-k="${k}" aria-label="Enlarge photo ${k + 1}"><span><img src="${esc(p.image)}" alt="${esc(p.alt || p.caption || "Nevada Theatre")}"></span></button>`).join("");
+    full.innerHTML = P.map((p, k) => `<figure><img data-k="${k}" src="${esc(p.image)}" alt="${esc(p.alt || p.caption || "Nevada Theatre")}" loading="lazy">${p.caption ? `<figcaption>${esc(p.caption)}</figcaption>` : ""}</figure>`).join("");
     el.querySelectorAll(".tile").forEach((t, k) => whenSeen(t, .1, (k % 3) * 120));
     el.addEventListener("click", e => { const t = e.target.closest("[data-k]"); if (t) lightbox(P, +t.dataset.k); });
     document.getElementById("play").addEventListener("click", () => lightbox([{ video: SITE.film }]));
@@ -311,7 +311,7 @@ const PAGES = {
     const e = (await loadEvents()).find(x => x.id === id);
     const el = document.getElementById("detail");
     if (!e) { el.innerHTML = `<div class="empty">Sorry, we couldn't find that event. <a href="events.html">See all events</a>.</div>`; return; }
-    document.title = `${e.title} · Nevada Theatre`;
+    if (!document.body.dataset.eventId) document.title = `${e.title} · Nevada Theatre`; // a published event page already has its full title
     document.getElementById("ev-title").textContent = (e.presenter ? e.presenter.replace(/Presents$/i, "presents").replace(/presents presents$/i,"presents") + " " : "") + e.title;
     document.getElementById("ev-crumb").textContent = e.title;
     const now = today0(), o = e.organizer || {}, next = upcomingPerfs(e)[0];

@@ -331,7 +331,7 @@ $("save-ph").onclick = async () => {
   const btn = $("save-ph"); busy(btn, true);
   try {
     for (const p of S.photos) if (p._new) { p.image = await uploadImage(p._new, p._name.replace(/\.[^.]+$/, "")); delete p._new; delete p._name; }
-    const clean = S.photos.map(p => p.caption ? { image: p.image, caption: p.caption } : { image: p.image });
+    const clean = S.photos.map(p => ({ image: p.image, ...(p.caption && { caption: p.caption }), ...(p.alt && { alt: p.alt }) }));
     await changeJson("data/gallery.json", "Update gallery photos", data => { data.photos = clean; });
     S.photos = clean; drawPhotos(); say(S.demo ? "Practice mode: nothing was saved." : "Gallery saved. The website updates in a minute or two.");
   } catch (e) { say(e.message, true); } finally { busy(btn, false); }

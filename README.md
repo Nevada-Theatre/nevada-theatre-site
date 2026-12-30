@@ -85,8 +85,10 @@ If the token ever lapses, the workflow opens an issue in this repo; repeat steps
 
 - a finished page per show at `events/<id>/`, readable without JavaScript
 - schema.org Event data (one entry per performance, with the ticket link) so Google can list the shows
-- title, description, canonical link and share image on every page
+- title, description, canonical link, icon and share image on every page
+- plain links to every upcoming show on the home, events and calendar pages, so search engines find shows that sit behind a button
 - `sitemap.xml`, `robots.txt` and a 404 page
+- redirects from old addresses, listed in `data/redirects.json` (add a line there if a page ever moves)
 
 While the site is at its github.io test address, every page is marked `noindex` so it can't compete with the live site in Google. That lifts by itself once the real domain is set.
 
