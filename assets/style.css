@@ -99,10 +99,10 @@ section.black h2,section.black h3{color:#fff}
 .empty{padding:22px;text-align:left;color:#888;font-size:.85rem}
 
 /* series blocks */
-.series-logo{max-width:640px;margin:0 auto 18px}
+.series-logo{max-width:min(640px,100%);margin:0 auto 18px}
 .series-links{display:flex;gap:8px;justify-content:center;margin-bottom:20px}
 .series-links a{background:#fff;color:#333;font-size:.75rem;padding:4px 10px;text-decoration:none;border-radius:2px}
-.poster{max-width:1020px;margin:20px auto 0}
+.poster{max-width:min(1020px,100%);margin:20px auto 0}
 
 /* news */
 .news-links{text-align:center;font-size:.9rem}.news-links p{margin:.4em 0}.news-links a{color:var(--dark);text-decoration:none}
