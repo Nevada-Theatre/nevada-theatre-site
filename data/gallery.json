@@ -3,43 +3,53 @@
   "photos": [
     {
       "image": "assets/wp/2022/02/AkimAginsky21-1348.jpg",
-      "caption": "Photo: Akim Aginsky"
+      "caption": "Photo: Akim Aginsky",
+      "alt": "The Nevada Theatre auditorium seen from the stage, with red seats, a balcony and a painted night-sky ceiling"
     },
     {
       "image": "assets/wp/2022/02/AkimAginsky21-1340.jpg",
-      "caption": "Photo: Akim Aginsky"
+      "caption": "Photo: Akim Aginsky",
+      "alt": "Mural of a waterfall and blossoming tree beside the balcony, with moon phases painted on the ceiling"
     },
     {
       "image": "assets/wp/2022/02/AkimAginsky21-1321.jpg",
-      "caption": "Photo: Akim Aginsky"
+      "caption": "Photo: Akim Aginsky",
+      "alt": "Mural detail of golden oak leaves, acorns, cattails and swimming trout"
     },
     {
       "image": "assets/wp/2022/02/AkimAginsky21-1314.jpg",
-      "caption": "Photo: Akim Aginsky"
+      "caption": "Photo: Akim Aginsky",
+      "alt": "Auditorium wall mural of an oak branch above mountains and trout, with cattails at right"
     },
     {
       "image": "assets/wp/2022/02/AkimAginsky21-1307.jpg",
-      "caption": "Photo: Akim Aginsky"
+      "caption": "Photo: Akim Aginsky",
+      "alt": "Mural of red crystals around a golden arch opening onto a galaxy, behind the theatre seats"
     },
     {
       "image": "assets/wp/2022/02/AkimAginsky21-1303.jpg",
-      "caption": "Photo: Akim Aginsky"
+      "caption": "Photo: Akim Aginsky",
+      "alt": "Mural of a golden sunburst with lilies and poppies behind rows of red theatre seats"
     },
     {
       "image": "assets/wp/2022/02/AkimAginsky21-1294.jpg",
-      "caption": "Photo: Akim Aginsky"
+      "caption": "Photo: Akim Aginsky",
+      "alt": "Painted moon phases under the balcony beside a mural of a waterfall and pink blossoming tree"
     },
     {
       "image": "assets/wp/2022/02/AkimAginsky21-1288.jpg",
-      "caption": "Photo: Akim Aginsky"
+      "caption": "Photo: Akim Aginsky",
+      "alt": "Moon phases painted on the ceiling above a mural of pine branches, mountains and trout"
     },
     {
       "image": "assets/wp/2022/02/AkimAginsky21-1284.jpg",
-      "caption": "Photo: Akim Aginsky"
+      "caption": "Photo: Akim Aginsky",
+      "alt": "Auditorium wall mural of cattails and golden pine branches above mountains and trout"
     },
     {
       "image": "assets/wp/2022/02/AkimAginsky21-1276.jpg",
-      "caption": "Photo: Akim Aginsky"
+      "caption": "Photo: Akim Aginsky",
+      "alt": "Mural of purple crystals around a golden arch, behind the theatre seats"
     }
   ]
 }
