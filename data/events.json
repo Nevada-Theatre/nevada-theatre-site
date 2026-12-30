@@ -489,6 +489,36 @@
       ]
     },
     {
+      "id": "nt-live-the-misanthrope-2027",
+      "title": "The Misanthrope",
+      "presenter": "National Theatre Live presents",
+      "series": "nt-live",
+      "categories": [
+        "Theatre",
+        "Film"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/the-misanthrope-2027.jpg",
+      "summary": "Sandra Oh stars in a razor-sharp reimagining of Molière's classic dark comedy.",
+      "description": [
+        "Award-winner Sandra Oh (Killing Eve) plays the title role in this razor-sharp reimagining of Molière's classic dark comedy.",
+        "Telling the truth isn't always that simple. Alice, a brilliant novelist, despises the carefully constructed lies of modern society. But the more she challenges those around her, the fiercer the backlash becomes. Soon, she must confront the price of speaking her truth in a world that would rather silence her.",
+        "Filmed live on stage at the National Theatre, Indhu Rubasingham directs Martin Crimp's (Cyrano de Bergerac) highly anticipated play."
+      ],
+      "tickets": "https://www.eventbrite.com/e/2008088310192",
+      "price": "",
+      "organizer": {
+        "name": "National Theatre Live"
+      },
+      "performances": [
+        {
+          "date": "2027-01-20",
+          "time": "18:30"
+        }
+      ],
+      "source": "Email from Nevada Theatre, Dec 29 2026: \"National Theatre Live Events\""
+    },
+    {
       "id": "caltucky-2027",
       "title": "Welcome to Caltucky: A Night of Bluegrass",
       "presenter": "Paul Emery presents",
@@ -1045,6 +1075,96 @@
           "time": "19:00"
         }
       ]
+    },
+    {
+      "id": "nt-live-golden-boy-2027",
+      "title": "Golden Boy",
+      "presenter": "National Theatre Live presents",
+      "series": "nt-live",
+      "categories": [
+        "Theatre",
+        "Film"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/golden-boy-2027.jpg",
+      "summary": "Josh O'Connor leads the cast in a searing revival of Clifford Odets' American classic.",
+      "description": [
+        "Following a sold-out London run, Josh O'Connor (The Crown; Challengers) leads the cast in this searing revival of Clifford Odets' American classic.",
+        "1930s New York, at the height of the Depression. Joe Bonaparte is a gifted young violinist with a future in music, until a chance at fame and fortune lures him into the brutal world of professional boxing. He must confront what he's willing to sacrifice, who he's willing to become and how to find his place in a world that demands he choose a side.",
+        "Brought to life with a live string quartet and filmed live from the Almeida Theatre, Olivier Award-winner Sam Yates (Vanya) directs this propulsive drama exploring ambition, identity, and the high price of success."
+      ],
+      "tickets": "https://www.eventbrite.com/e/2008090000247",
+      "price": "",
+      "organizer": {
+        "name": "National Theatre Live"
+      },
+      "performances": [
+        {
+          "date": "2027-03-31",
+          "time": "18:30"
+        }
+      ],
+      "source": "Email from Nevada Theatre, Dec 29 2026: \"National Theatre Live Events\""
+    },
+    {
+      "id": "nt-live-hay-fever-2027",
+      "title": "Hay Fever",
+      "presenter": "National Theatre Live presents",
+      "series": "nt-live",
+      "categories": [
+        "Theatre",
+        "Film"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/hay-fever-2027.jpg",
+      "summary": "Christine Baranski and Richard E. Grant star in Noël Coward's irresistible comedy.",
+      "description": [
+        "Emmy and Tony winner Christine Baranski makes her West End debut alongside Academy Award-nominated stage and screen legend Richard E. Grant in Noël Coward's irresistible comedy.",
+        "Judith Bliss retired from her life-on-stage and she misses the applause. Idling away at their country home, the rest of the family are too self-involved to be a good audience. So, Judith invites a young fan as her guest for the weekend. But unbeknownst to her, each of the Blisses has a guest of their own arriving at the very same time.",
+        "Filmed live from the West End, Emily Burns directs this stinging new production."
+      ],
+      "tickets": "https://www.eventbrite.com/e/2008091530825",
+      "price": "",
+      "organizer": {
+        "name": "National Theatre Live"
+      },
+      "performances": [
+        {
+          "date": "2027-05-12",
+          "time": "18:30"
+        }
+      ],
+      "source": "Email from Nevada Theatre, Dec 29 2026: \"National Theatre Live Events\""
+    },
+    {
+      "id": "nt-live-whos-afraid-of-virginia-woolf-2027",
+      "title": "Who's Afraid of Virginia Woolf?",
+      "presenter": "National Theatre Live presents",
+      "series": "nt-live",
+      "categories": [
+        "Theatre",
+        "Film"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/whos-afraid-of-virginia-woolf-2027.jpg",
+      "summary": "Gillian Anderson and Billy Crudup star in a powerhouse production of Edward Albee's play.",
+      "description": [
+        "Emmy and Golden Globe winner Gillian Anderson stars alongside Emmy and Tony winner Billy Crudup in this five-star, powerhouse production of Edward Albee's Who's Afraid of Virginia Woolf?",
+        "In the early hours on an American college campus, Martha, much to her husband George's displeasure, invites new professor Nick and his wife Honey home for after-party drinks. As the alcohol flows and dawn approaches, the young couple are drawn into George and Martha's toxic games, resulting in devastating truth-telling.",
+        "Filmed live at London's @sohoplace by Sonia Friedman Productions, Tony and Olivier Award-winning director Marianne Elliott draws every spectator into the eye of the storm in this explosive theatrical experience."
+      ],
+      "tickets": "https://www.eventbrite.com/e/2008092508750",
+      "price": "",
+      "organizer": {
+        "name": "National Theatre Live"
+      },
+      "performances": [
+        {
+          "date": "2027-06-09",
+          "time": "18:30"
+        }
+      ],
+      "source": "Email from Nevada Theatre, Dec 29 2026: \"National Theatre Live Events\""
     }
   ]
 }
