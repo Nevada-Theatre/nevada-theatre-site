@@ -1,0 +1,10 @@
+{
+  "_readme": "The default venue. Every event happens here unless the event has its own \"venue\" entry (same fields) in data/events.json. Used on the site, in the admin page and in the event details Google reads.",
+  "name": "Nevada Theatre",
+  "street": "401 Broad Street",
+  "city": "Nevada City",
+  "region": "CA",
+  "postalCode": "95959",
+  "country": "US",
+  "phone": "(530) 265-6161"
+}

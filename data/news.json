@@ -1,0 +1,16 @@
+{
+  "news": [
+    {
+      "date": "2026-12-01",
+      "title": "Little Women returns for the holidays",
+      "body": "LeGacy Presents' Little Women plays weekends through December 27. Get tickets early; holiday shows sell out.",
+      "link": "event.html?id=legacy-little-women-2026"
+    },
+    {
+      "date": "2026-10-01",
+      "title": "See the renovated interior",
+      "body": "Our auditorium renovation and Sarah Coleman's mural are featured in the short film A Vision of Here and in our photo gallery.",
+      "link": "gallery.html"
+    }
+  ]
+}

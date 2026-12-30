@@ -1,0 +1,45 @@
+{
+  "_readme": "Gallery photos, in display order. Edit on the admin page (admin/).",
+  "photos": [
+    {
+      "image": "https://nevadatheatre.com/wp-content/uploads/2022/02/AkimAginsky21-1348.jpg",
+      "caption": "Photo: Akim Aginsky"
+    },
+    {
+      "image": "https://nevadatheatre.com/wp-content/uploads/2022/02/AkimAginsky21-1340.jpg",
+      "caption": "Photo: Akim Aginsky"
+    },
+    {
+      "image": "https://nevadatheatre.com/wp-content/uploads/2022/02/AkimAginsky21-1321.jpg",
+      "caption": "Photo: Akim Aginsky"
+    },
+    {
+      "image": "https://nevadatheatre.com/wp-content/uploads/2022/02/AkimAginsky21-1314.jpg",
+      "caption": "Photo: Akim Aginsky"
+    },
+    {
+      "image": "https://nevadatheatre.com/wp-content/uploads/2022/02/AkimAginsky21-1307.jpg",
+      "caption": "Photo: Akim Aginsky"
+    },
+    {
+      "image": "https://nevadatheatre.com/wp-content/uploads/2022/02/AkimAginsky21-1303.jpg",
+      "caption": "Photo: Akim Aginsky"
+    },
+    {
+      "image": "https://nevadatheatre.com/wp-content/uploads/2022/02/AkimAginsky21-1294.jpg",
+      "caption": "Photo: Akim Aginsky"
+    },
+    {
+      "image": "https://nevadatheatre.com/wp-content/uploads/2022/02/AkimAginsky21-1288.jpg",
+      "caption": "Photo: Akim Aginsky"
+    },
+    {
+      "image": "https://nevadatheatre.com/wp-content/uploads/2022/02/AkimAginsky21-1284.jpg",
+      "caption": "Photo: Akim Aginsky"
+    },
+    {
+      "image": "https://nevadatheatre.com/wp-content/uploads/2022/02/AkimAginsky21-1276.jpg",
+      "caption": "Photo: Akim Aginsky"
+    }
+  ]
+}

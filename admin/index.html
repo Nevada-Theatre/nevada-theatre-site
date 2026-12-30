@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Nevada Theatre · Site admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Arvo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--plum:#492332;--line:#ddd;--soft:#f7f7f7;--ink:#333}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arvo,Georgia,serif;font-size:15px;color:var(--ink);background:var(--soft);line-height:1.5}
+h1,h2,h3{font-family:Oswald,Helvetica,sans-serif;text-transform:uppercase;margin:0 0 .5em;color:#202020}
+header{background:var(--plum);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{color:#fff;font-size:1.3rem;margin:0}
+header a,header button.link{color:#fff;font-size:.8rem}
+main{max-width:900px;margin:0 auto;padding:24px 16px 80px}
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:20px;margin-bottom:18px}
+.tabs{display:flex;gap:6px;margin-bottom:18px}
+.tabs button{font:inherit;padding:10px 18px;border:1px solid var(--line);background:#fff;cursor:pointer;border-radius:6px;font-weight:700}
+.tabs button[aria-selected=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
+label{display:block;font-weight:700;font-size:.85rem;margin:14px 0 4px}
+label small,.hint{font-weight:400;color:#777;font-size:.8rem}
+input[type=text],input[type=url],input[type=date],input[type=time],input[type=password],input[type=email],select,textarea{font:inherit;width:100%;padding:9px 10px;border:1px solid #bbb;border-radius:4px;background:#fff}
+textarea{min-height:150px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:600px){.row2{grid-template-columns:1fr}}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--plum);color:#fff;border:0;padding:10px 18px;border-radius:4px;font-weight:700}
+.btn.sec{background:#fff;color:var(--plum);border:1px solid var(--plum)}
+.btn.danger{background:#fff;color:#a40000;border:1px solid #a40000}
+.btn.small{padding:5px 10px;font-size:.8rem}
+.btn:disabled{opacity:.5;cursor:wait}
+button.link{background:none;border:0;text-decoration:underline;padding:0}
+.ev{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eee}
+.ev b{font-family:Oswald,sans-serif;text-transform:uppercase;font-size:1.05rem}
+.ev .when{font-size:.8rem;color:#666}
+.nopic{display:inline-block;background:#fff3cd;color:#7a5600;border:1px solid #e6cf8a;border-radius:3px;font-size:.7rem;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.warn{background:#fff3cd;color:#5c4200;border:1px solid #e6cf8a;border-radius:4px;padding:10px 12px;font-size:.85rem}
+.perf{display:grid;grid-template-columns:150px 120px 1fr auto;gap:8px;margin-bottom:8px;align-items:center}
+@media(max-width:600px){.perf{grid-template-columns:1fr 1fr}}
+.days label{display:inline-flex;gap:4px;font-weight:400;margin:0 10px 0 0}
+.bar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+#msg{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;background:#202020;color:#fff;padding:12px 20px;border-radius:6px;display:none;max-width:90%;z-index:9}
+#msg.err{background:#a40000}
+.thumb{width:90px;height:60px;object-fit:cover;border-radius:3px;background:#eee}
+.photo{display:grid;grid-template-columns:90px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #eee}
+.poster{max-width:220px;max-height:220px;display:block;margin:8px 0;border:1px solid var(--line)}
+.demo{background:#fff3cd;border:1px solid #e6cf7a;padding:10px 14px;border-radius:4px;margin-bottom:16px;font-size:.85rem}
+details{margin-top:14px}summary{cursor:pointer;font-weight:700}
+[hidden]{display:none!important}
+</style></head><body>
+<header><h1>Nevada Theatre · Site admin</h1><span><a href="../" target="_blank">View website</a> &nbsp; <button class="link" id="signout" hidden>Sign out</button></span></header>
+<main>
+
+<!-- sign in -->
+<section id="v-login" class="card" hidden>
+  <h2>Sign in</h2>
+  <p>Paste your personal sign-in key for the website. You only do this once on each computer. The handoff guide explains how to get a key.</p>
+  <div id="repo-wrap"><label for="repo">Website repository <small>(looks like Nevada-Theatre/nevada-theatre-site)</small></label><input type="text" id="repo"></div>
+  <label for="token">Sign-in key <small>(starts with github_pat_)</small></label><input type="password" id="token" autocomplete="off">
+  <p style="margin-top:18px"><button class="btn" id="login">Sign in</button> &nbsp; <button class="link" id="demo">Look around without signing in</button></p>
+</section>
+
+<section id="v-app" hidden>
+  <div class="demo" id="demo-note" hidden>Practice mode: you can click around and try the forms, but nothing is saved to the website.</div>
+  <div class="tabs" role="tablist"><button role="tab" data-tab="events" aria-selected="true">Events</button><button role="tab" data-tab="photos" aria-selected="false">Gallery photos</button></div>
+
+  <!-- events list -->
+  <div id="t-events">
+    <div id="ev-list" class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h2 style="margin:0">Events</h2><button class="btn" id="add-ev">+ Add an event</button></div>
+      <div id="ev-up"></div>
+      <details><summary>Past events (<span id="past-n">0</span>)</summary><div id="ev-past"></div></details>
+    </div>
+
+    <!-- event form -->
+    <form id="ev-form" class="card" hidden>
+      <h2 id="form-title">Add an event</h2>
+      <label for="f-title">Show title</label><input type="text" id="f-title" required>
+      <div class="row2">
+        <div><label for="f-presenter">Presented by <small>(optional)</small></label><input type="text" id="f-presenter" placeholder="e.g. LeGacy Presents"></div>
+        <div><label for="f-series">Where it appears</label><select id="f-series"><option value="nevada-theatre">Nevada Theatre events</option><option value="onyx-downtown">Onyx Downtown</option><option value="nt-live">National Theatre Live</option></select></div>
+      </div>
+
+      <h3 style="margin-top:26px">Dates and times</h3>
+      <p class="hint">One line per performance. A show that runs several days gets several lines.</p>
+      <div id="perfs"></div>
+      <button type="button" class="btn sec small" id="add-perf">+ Add a date</button>
+      <details><summary>Add many dates at once (for a long run)</summary>
+        <div class="row2"><div><label for="r-from">First day</label><input type="date" id="r-from"></div><div><label for="r-to">Last day</label><input type="date" id="r-to"></div></div>
+        <label>On these days</label><div class="days" id="r-days"></div>
+        <div class="row2"><div><label for="r-time">Show time</label><input type="time" id="r-time" value="19:30"></div><div style="align-self:end"><button type="button" class="btn sec" id="r-add">Add these dates</button></div></div>
+      </details>
+
+      <label for="f-run">Dates shown as <small>(optional, e.g. “December 4 – 27, 2026”. Leave blank and the site works it out.)</small></label><input type="text" id="f-run">
+
+      <h3 style="margin-top:26px">Details</h3>
+      <label for="f-desc">Description <small>(leave a blank line between paragraphs)</small></label><textarea id="f-desc"></textarea>
+      <div class="row2">
+        <div><label for="f-tickets">Ticket link <small>(optional)</small></label><input type="url" id="f-tickets" placeholder="https://"></div>
+        <div><label for="f-price">Price <small>(optional)</small></label><input type="text" id="f-price" placeholder="e.g. $25"></div>
+      </div>
+      <label for="f-cats">Categories <small>(optional, separated by commas)</small></label><input type="text" id="f-cats" placeholder="Theatre, Holiday">
+      <label for="f-img">Poster or photo <small>(every event should have one; big photos are shrunk for you)</small></label>
+      <img id="f-img-prev" class="poster" alt="" hidden>
+      <input type="file" id="f-img" accept="image/*"> <button type="button" class="link" id="f-img-rm" hidden>Remove picture</button>
+      <p class="warn" id="f-img-warn" hidden>This event has no poster yet. Add one above, or press Save again to save without it. Until it has one, the website shows a plain Nevada Theatre picture.</p>
+
+      <h3 style="margin-top:26px">Organizer</h3>
+      <label for="o-pick">Who is putting on this show? <small>(optional)</small></label>
+      <select id="o-pick"></select>
+      <div id="o-fields" hidden>
+        <p class="hint" id="o-hint"></p>
+        <div class="row2"><div><label for="o-name">Name</label><input type="text" id="o-name"></div><div><label for="o-phone">Phone</label><input type="text" id="o-phone"></div></div>
+        <div class="row2"><div><label for="o-email">Email</label><input type="email" id="o-email"></div><div><label for="o-web">Website</label><input type="url" id="o-web" placeholder="https://"></div></div>
+      </div>
+
+      <h3 style="margin-top:26px">Location</h3>
+      <p class="hint" style="margin-bottom:0"><b id="v-default"></b></p>
+      <details id="v-other"><summary>This event is somewhere else</summary>
+        <p class="hint">Only fill this in for a show that is not at the theatre. Leave it empty and the event is listed at the theatre.</p>
+        <label for="v-name">Place name</label><input type="text" id="v-name">
+        <label for="v-street">Street address</label><input type="text" id="v-street">
+        <div class="row2"><div><label for="v-city">City</label><input type="text" id="v-city"></div><div class="row2"><div><label for="v-region">State</label><input type="text" id="v-region" maxlength="2"></div><div><label for="v-zip">ZIP</label><input type="text" id="v-zip"></div></div></div>
+      </details>
+
+      <div class="bar"><button class="btn" id="save-ev">Save event</button><button type="button" class="btn sec" id="cancel-ev">Cancel</button><span style="flex:1"></span><button type="button" class="btn danger" id="del-ev" hidden>Delete this event</button></div>
+    </form>
+  </div>
+
+  <!-- photos -->
+  <div id="t-photos" hidden>
+    <div class="card"><h2>Gallery photos</h2><p class="hint">These appear on the Gallery page, in this order.</p>
+      <div id="ph-list"></div>
+      <label for="ph-add">Add photos</label><input type="file" id="ph-add" accept="image/*" multiple>
+      <div class="bar"><button class="btn" id="save-ph">Save gallery</button></div>
+    </div>
+  </div>
+</section>
+</main>
+<div id="msg" role="status"></div>
+
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const CFG = window.ADMIN_CONFIG || {};
+const S = { token: localStorage.getItem("nt_admin_token") || "", repo: localStorage.getItem("nt_admin_repo") || (/^OWNER\//.test(CFG.repo || "OWNER/") ? "" : CFG.repo), branch: CFG.branch || "main", demo: false, events: [], photos: [], orgs: [], venue: { name: "Nevada Theatre", street: "401 Broad Street", city: "Nevada City", region: "CA", postalCode: "95959" }, orgLogo: "", editing: null, img: undefined, previews: {} };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function say(text, err) { const m = $("msg"); m.textContent = text; m.className = err ? "err" : ""; m.style.display = "block"; clearTimeout(say.t); say.t = setTimeout(() => m.style.display = "none", err ? 9000 : 5000); }
+function busy(btn, on, label) { btn.disabled = on; if (on) { btn.dataset.l = btn.textContent; btn.textContent = label || "Saving…"; } else if (btn.dataset.l) btn.textContent = btn.dataset.l; }
+
+/* ---------- GitHub storage ---------- */
+const b64 = str => { const b = new TextEncoder().encode(str); let s = ""; b.forEach(c => s += String.fromCharCode(c)); return btoa(s); };
+const unb64 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, "")), c => c.charCodeAt(0)));
+async function gh(path, opts = {}) {
+  const r = await fetch(`https://api.github.com/repos/${S.repo}${path}`, { cache: "no-store", ...opts, headers: { Authorization: `Bearer ${S.token}`, Accept: "application/vnd.github+json", ...(opts.headers || {}) } });
+  if (!r.ok) { const e = new Error(r.status === 401 ? "Your sign-in key was not accepted or has expired. Sign out and sign in with a new key." : r.status === 404 ? "Could not find the website's files. Check the repository name and that your key has access to it." : r.status === 409 || r.status === 422 ? "Someone else saved a change at the same moment. Please try again." : `GitHub said no (${r.status}).`); e.status = r.status; throw e; }
+  return r.json();
+}
+async function readJson(path) {
+  if (S.demo) return { data: await (await fetch("../" + path, { cache: "no-cache" })).json() };
+  const f = await gh(`/contents/${path}?ref=${S.branch}`);
+  return { data: JSON.parse(unb64(f.content)), sha: f.sha };
+}
+// Read the newest copy, apply a change, save. Keeps edits made elsewhere (e.g. events added from email).
+async function changeJson(path, message, fn) {
+  const { data, sha } = await readJson(path);
+  fn(data);
+  if (!S.demo) await gh(`/contents/${path}`, { method: "PUT", body: JSON.stringify({ message, branch: S.branch, sha, content: b64(JSON.stringify(data, null, 2) + "\n") }) });
+  return data;
+}
+function shrink(file, max = 1600) { // resize big photos in the browser before uploading
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", 0.85)); };
+    img.onerror = () => rej(new Error("That file is not a picture this page can read. Try a JPG or PNG.")); img.src = url;
+  });
+}
+const slug = s => String(s).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "item";
+async function uploadImage(dataUrl, name) {
+  const path = `assets/uploads/${slug(name)}-${Date.now().toString(36)}.jpg`;
+  S.previews[path] = dataUrl;
+  if (!S.demo) await gh(`/contents/${path}`, { method: "PUT", body: JSON.stringify({ message: `Add image ${path}`, branch: S.branch, content: dataUrl.split(",")[1] }) });
+  return path;
+}
+const imgSrc = p => !p ? "" : S.previews[p] || (/^https?:/.test(p) ? p : "../" + p);
+
+/* ---------- sign in ---------- */
+function show(view) { ["v-login", "v-app"].forEach(v => $(v).hidden = v !== view); $("signout").hidden = view !== "v-app"; }
+async function start() {
+  try {
+    if (!S.demo) { const r = await gh(""); if (r.permissions && !r.permissions.push) throw new Error("Your key can view the website but not change it. Ask for a key with write access."); }
+    S.events = (await readJson("data/events.json")).data.events;
+    S.photos = (await readJson("data/gallery.json")).data.photos;
+    try { S.orgs = (await readJson("data/organizers.json")).data.organizers || []; } catch (e) { S.orgs = []; }
+    try { S.venue = (await readJson("data/venue.json")).data; } catch (e) { /* keep the built-in default */ }
+    $("v-default").textContent = `${S.venue.name}, ${S.venue.street}, ${S.venue.city}, ${S.venue.region} ${S.venue.postalCode}`;
+    $("demo-note").hidden = !S.demo; show("v-app"); drawList(); drawPhotos();
+  } catch (e) { show("v-login"); $("repo").value = S.repo; if (S.token || S.demo) say(e.message, true); }
+}
+$("login").onclick = () => { S.token = $("token").value.trim(); S.repo = $("repo").value.trim().replace(/^https:\/\/github\.com\//, "").replace(/\/$/, ""); S.demo = false; if (!S.token || !S.repo) return say("Enter the repository and your sign-in key.", true); localStorage.setItem("nt_admin_token", S.token); localStorage.setItem("nt_admin_repo", S.repo); start(); };
+$("demo").onclick = () => { S.demo = true; start(); };
+$("signout").onclick = () => { localStorage.removeItem("nt_admin_token"); S.token = ""; S.demo = false; $("token").value = ""; show("v-login"); $("repo").value = S.repo; };
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b)); $("t-events").hidden = b.dataset.tab !== "events"; $("t-photos").hidden = b.dataset.tab !== "photos"; });
+
+/* ---------- events ---------- */
+const d = (date, time) => new Date(`${date}T${time || "00:00"}`);
+const today = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`; };
+const nice = p => d(p.date, p.time).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+function whenText(e) { const ps = [...(e.performances || [])].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)); if (!ps.length) return "No dates yet"; return ps.length === 1 ? nice(ps[0]) : `${ps.length} performances, ${nice(ps[0])} to ${nice(ps[ps.length - 1])}`; }
+const lastDate = e => (e.performances || []).map(p => p.date).sort().pop() || "";
+function drawList() {
+  const row = e => `<div class="ev"><div><b>${esc(e.title)}</b>${e.image ? "" : `<span class="nopic">No poster</span>`}${e.presenter ? ` <span class="when">· ${esc(e.presenter)}</span>` : ""}<div class="when">${esc(whenText(e))}</div></div><button class="btn sec small" data-edit="${esc(e.id)}">Edit</button></div>`;
+  const up = S.events.filter(e => lastDate(e) >= today() || !lastDate(e)).sort((a, b) => lastDate(a).localeCompare(lastDate(b)));
+  const past = S.events.filter(e => lastDate(e) && lastDate(e) < today()).sort((a, b) => lastDate(b).localeCompare(lastDate(a)));
+  $("ev-up").innerHTML = up.map(row).join("") || `<p class="hint">No upcoming events. Click “Add an event”.</p>`;
+  $("ev-past").innerHTML = past.map(row).join(""); $("past-n").textContent = past.length;
+}
+$("ev-list").addEventListener("click", ev => { const id = ev.target.dataset.edit; if (id) openForm(S.events.find(e => e.id === id)); });
+$("add-ev").onclick = () => openForm(null);
+
+function perfRow(p = {}) {
+  const el = document.createElement("div"); el.className = "perf";
+  el.innerHTML = `<input type="date" aria-label="Date" value="${esc(p.date || "")}"><input type="time" aria-label="Time" value="${esc(p.time || "19:30")}"><input type="text" aria-label="Note" placeholder="Note (optional), e.g. Matinee, Doors 6:30" value="${esc(p.note || "")}"><button type="button" class="btn danger small" aria-label="Remove this date">Remove</button>`;
+  el.querySelector("button").onclick = () => el.remove();
+  $("perfs").appendChild(el);
+}
+$("add-perf").onclick = () => perfRow();
+$("r-days").innerHTML = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((n, i) => `<label><input type="checkbox" value="${i}" ${i === 5 || i === 6 ? "checked" : ""}>${n}</label>`).join("");
+$("r-add").onclick = () => {
+  const a = $("r-from").value, b = $("r-to").value, days = [...$("r-days").querySelectorAll("input:checked")].map(i => +i.value);
+  if (!a || !b || b < a) return say("Pick a first day and a last day.", true);
+  let n = 0; for (let x = d(a, "12:00"); x <= d(b, "12:00") && n < 120; x.setDate(x.getDate() + 1)) if (days.includes(x.getDay())) { perfRow({ date: `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`, time: $("r-time").value }); n++; }
+  say(n ? `Added ${n} dates. Check them above, then Save.` : "No days matched.", !n);
+};
+
+function openForm(e) {
+  S.editing = e ? e.id : null; S.img = undefined;
+  $("form-title").textContent = e ? "Edit event" : "Add an event"; $("del-ev").hidden = !e;
+  const o = (e && e.organizer) || {};
+  $("f-title").value = e?.title || ""; $("f-presenter").value = e?.presenter || ""; $("f-series").value = e?.series || "nevada-theatre";
+  $("f-desc").value = Array.isArray(e?.description) ? e.description.join("\n\n") : (e?.description || "");
+  $("f-run").value = e?.runLabel || ""; $("f-tickets").value = e?.tickets || ""; $("f-price").value = e?.price || ""; $("f-cats").value = (e?.categories || []).join(", ");
+  drawOrgPick(o.name || ""); fillOrg(o);
+  const v = (e && e.venue && e.venue.name) ? e.venue : {};
+  $("v-name").value = v.name || ""; $("v-street").value = v.street || ""; $("v-city").value = v.city || ""; $("v-region").value = v.region || ""; $("v-zip").value = v.postalCode || ""; $("v-other").open = !!v.name;
+  $("perfs").innerHTML = ""; (e?.performances?.length ? e.performances : [{}]).forEach(perfRow);
+  $("f-img").value = ""; setPoster(e?.image || ""); S.noPosterOk = false; $("f-img-warn").hidden = true;
+  $("ev-list").hidden = true; $("ev-form").hidden = false; scrollTo(0, 0);
+}
+/* organizers: a saved list (data/organizers.json) to pick from; a new one typed here is added to the list on save */
+const sameName = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+function drawOrgPick(current) {
+  const known = S.orgs.find(o => sameName(o.name, current));
+  $("o-pick").innerHTML = `<option value="">No organizer listed</option>` + [...S.orgs].sort((a, b) => a.name.localeCompare(b.name)).map(o => `<option value="${esc(o.name)}">${esc(o.name)}</option>`).join("") +
+    (current && !known ? `<option value="${esc(current)}">${esc(current)}</option>` : "") + `<option value="+">+ Someone new…</option>`;
+  $("o-pick").value = current || "";
+}
+function fillOrg(o, isNew) {
+  $("o-name").value = o.name || ""; $("o-phone").value = o.phone || ""; $("o-email").value = o.email || ""; $("o-web").value = o.website || ""; S.orgLogo = o.logo || "";
+  $("o-fields").hidden = !(o.name || isNew);
+  $("o-hint").textContent = isNew ? "Type their details once. They are saved to the list for next time." : "Changes you make here are saved for this organizer's future events too.";
+}
+$("o-pick").onchange = () => {
+  const v = $("o-pick").value;
+  if (v === "+") { fillOrg({}, true); $("o-name").focus(); return; }
+  const o = S.orgs.find(x => sameName(x.name, v)) || {};
+  fillOrg(o);
+  if (o.presenter && !$("f-presenter").value.trim()) $("f-presenter").value = o.presenter;
+};
+function setPoster(src) { $("f-img-prev").hidden = !src; $("f-img-rm").hidden = !src; if (src) $("f-img-prev").src = src.startsWith("data:") ? src : imgSrc(src); }
+$("f-img").onchange = async ev => { const f = ev.target.files[0]; if (!f) return; try { S.img = await shrink(f); setPoster(S.img); $("f-img-warn").hidden = true; } catch (e) { say(e.message, true); } };
+$("f-img-rm").onclick = () => { S.img = ""; $("f-img").value = ""; setPoster(""); };
+function closeForm() { $("ev-form").hidden = true; $("ev-list").hidden = false; drawList(); }
+$("cancel-ev").onclick = closeForm;
+
+$("ev-form").onsubmit = async ev => {
+  ev.preventDefault();
+  const perfs = [...$("perfs").children].map(r => { const [da, ti, no] = r.querySelectorAll("input"); return { date: da.value, time: ti.value, note: no.value.trim() }; }).filter(p => p.date)
+    .map(p => p.note ? p : { date: p.date, time: p.time }).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  if (!perfs.length) return say("Add at least one date.", true);
+  const hasPoster = S.img ? true : S.img === "" ? false : !!(S.events.find(e => e.id === S.editing) || {}).image;
+  if (!hasPoster && !S.noPosterOk) { S.noPosterOk = true; $("f-img-warn").hidden = false; $("f-img-warn").scrollIntoView({ block: "center" }); return say("No poster yet. Add one, or press Save again to save without it.", true); }
+  if (perfs.some(p => !p.time)) return say("Every date needs a time.", true);
+  const venue = { name: $("v-name").value.trim(), street: $("v-street").value.trim(), city: $("v-city").value.trim(), region: $("v-region").value.trim().toUpperCase(), postalCode: $("v-zip").value.trim() };
+  if (!venue.name && (venue.street || venue.city)) { $("v-other").open = true; return say("Give the other location a name, or clear those boxes to use the theatre.", true); }
+  const title = $("f-title").value.trim(), btn = $("save-ev"); busy(btn, true);
+  try {
+    const old = S.events.find(e => e.id === S.editing) || {};
+    let image = old.image || "";
+    if (S.img === "") image = ""; else if (S.img) image = await uploadImage(S.img, title);
+    let id = S.editing;
+    if (!id) { const base = slug(`${$("f-presenter").value} ${title} ${perfs[0].date.slice(0, 4)}`); id = base; for (let n = 2; S.events.some(e => e.id === id); n++) id = `${base}-${n}`; }
+    const org = { name: $("o-name").value.trim(), phone: $("o-phone").value.trim(), email: $("o-email").value.trim(), website: $("o-web").value.trim() };
+    if (S.orgLogo && org.name) org.logo = S.orgLogo;
+    Object.keys(org).forEach(k => org[k] || delete org[k]);
+    const item = { ...old, id, title, presenter: $("f-presenter").value.trim(), series: $("f-series").value,
+      categories: $("f-cats").value.split(",").map(s => s.trim()).filter(Boolean),
+      runLabel: $("f-run").value.trim(),
+      image, description: $("f-desc").value.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean),
+      tickets: $("f-tickets").value.trim(), price: $("f-price").value.trim(), organizer: org, performances: perfs };
+    if (venue.name) item.venue = venue; else delete item.venue; // no venue = the theatre (data/venue.json)
+    item.summary = (item.description[0] || "").slice(0, 160);
+    const data = await changeJson("data/events.json", `${S.editing ? "Update" : "Add"} event: ${title}`, data => { const i = data.events.findIndex(e => e.id === id); if (i >= 0) data.events[i] = item; else data.events.push(item); });
+    S.events = data.events;
+    if (org.name) { // keep the saved organizers list up to date
+      const known = S.orgs.find(o => sameName(o.name, org.name));
+      if (!known || ["phone", "email", "website"].some(k => (known[k] || "") !== (org[k] || ""))) {
+        const upsert = list => { const i = list.findIndex(o => sameName(o.name, org.name)); const m = { ...(i >= 0 ? list[i] : {}), phone: "", email: "", website: "", ...org }; Object.keys(m).forEach(k => m[k] || delete m[k]); if (i >= 0) list[i] = m; else list.push(m); };
+        try { S.orgs = (await changeJson("data/organizers.json", `${known ? "Update" : "Add"} organizer: ${org.name}`, data => { data.organizers = data.organizers || []; upsert(data.organizers); })).organizers; }
+        catch (e) { upsert(S.orgs); if (!S.demo) say("The event was saved, but the organizer list could not be updated: " + e.message, true); }
+      }
+    }
+    closeForm(); say(S.demo ? "Practice mode: looks good, but nothing was saved." : "Saved. The website updates in a minute or two.");
+  } catch (e) { say(e.message, true); } finally { busy(btn, false); }
+};
+$("del-ev").onclick = async () => {
+  const e = S.events.find(x => x.id === S.editing); if (!e || !confirm(`Delete “${e.title}” and all its dates from the website?`)) return;
+  busy($("del-ev"), true, "Deleting…");
+  try { const data = await changeJson("data/events.json", `Delete event: ${e.title}`, data => { data.events = data.events.filter(x => x.id !== e.id); }); S.events = data.events; closeForm(); say(S.demo ? "Practice mode: nothing was deleted." : "Deleted. The website updates in a minute or two."); }
+  catch (err) { say(err.message, true); } finally { busy($("del-ev"), false); }
+};
+
+/* ---------- gallery photos ---------- */
+function drawPhotos() {
+  $("ph-list").innerHTML = S.photos.map((p, i) => `<div class="photo"><img class="thumb" src="${esc(p._new || imgSrc(p.image))}" alt=""><input type="text" aria-label="Caption" placeholder="Caption or photo credit (optional)" value="${esc(p.caption || "")}" data-cap="${i}"><span><button type="button" class="btn sec small" data-mv="${i},-1" ${i ? "" : "disabled"} aria-label="Move up">↑</button> <button type="button" class="btn sec small" data-mv="${i},1" ${i < S.photos.length - 1 ? "" : "disabled"} aria-label="Move down">↓</button> <button type="button" class="btn danger small" data-rm="${i}">Remove</button></span></div>`).join("") || `<p class="hint">No photos yet.</p>`;
+}
+$("ph-list").addEventListener("input", ev => { const i = ev.target.dataset.cap; if (i !== undefined) S.photos[i].caption = ev.target.value; });
+$("ph-list").addEventListener("click", ev => { const t = ev.target.dataset; if (t.rm !== undefined) S.photos.splice(+t.rm, 1); else if (t.mv) { const [i, k] = t.mv.split(",").map(Number); [S.photos[i], S.photos[i + k]] = [S.photos[i + k], S.photos[i]]; } else return; drawPhotos(); });
+$("ph-add").onchange = async ev => { for (const f of ev.target.files) { try { S.photos.push({ image: "", caption: "", _new: await shrink(f), _name: f.name }); } catch (e) { say(e.message, true); } } ev.target.value = ""; drawPhotos(); };
+$("save-ph").onclick = async () => {
+  const btn = $("save-ph"); busy(btn, true);
+  try {
+    for (const p of S.photos) if (p._new) { p.image = await uploadImage(p._new, p._name.replace(/\.[^.]+$/, "")); delete p._new; delete p._name; }
+    const clean = S.photos.map(p => p.caption ? { image: p.image, caption: p.caption } : { image: p.image });
+    await changeJson("data/gallery.json", "Update gallery photos", data => { data.photos = clean; });
+    S.photos = clean; drawPhotos(); say(S.demo ? "Practice mode: nothing was saved." : "Gallery saved. The website updates in a minute or two.");
+  } catch (e) { say(e.message, true); } finally { busy(btn, false); }
+};
+
+if (new URLSearchParams(location.search).has("demo")) S.demo = true;
+if (S.repo && CFG.repo === S.repo) $("repo-wrap").hidden = true;
+if (S.token || S.demo) start(); else { show("v-login"); $("repo").value = S.repo; }
+</script>
+</body></html>

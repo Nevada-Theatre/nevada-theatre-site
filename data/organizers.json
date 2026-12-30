@@ -1,0 +1,121 @@
+{
+  "_readme": "Saved organizers (presenters). When adding an event, copy the matching entry into the event's \"organizer\"; \"presenter\" is the usual line shown before the show title. Fifteen came from the old WordPress site; the admin page adds new ones.",
+  "organizers": [
+    {
+      "name": "Community Asian Theatre of the Sierra",
+      "presenter": "C.A.T.S. presents",
+      "phone": "(530) 273-6362",
+      "email": "info@catsweb.org",
+      "website": "http://catsweb.org/",
+      "logo": "https://nevadatheatre.com/wp-content/uploads/2020/02/mec-thumb-83-83-event-organizer-cats-thumbnail.jpg"
+    },
+    {
+      "name": "KVMR 89.5 FM",
+      "presenter": "KVMR presents",
+      "website": "https://www.kvmr.org/"
+    },
+    {
+      "name": "LeGacy Presents",
+      "presenter": "LeGacy Presents",
+      "phone": "(530) 268-5419",
+      "email": "info@legacypresents.com",
+      "website": "http://www.legacypresents.com/index.html",
+      "logo": "https://nevadatheatre.com/wp-content/uploads/2019/12/mec-thumb-83-83-event-organizer-legacy-thumbnail.jpg"
+    },
+    {
+      "name": "Music in the Mountains",
+      "presenter": "Music in the Mountains presents",
+      "phone": "(530) 265-6173",
+      "email": "mim@musicinthemountains.org",
+      "website": "https://www.musicinthemountains.org/",
+      "logo": "https://nevadatheatre.com/wp-content/uploads/2020/02/mec-thumb-83-83-event-organizer-mim-thumbnail.jpg"
+    },
+    {
+      "name": "National Theatre Live",
+      "presenter": "National Theatre Live presents"
+    },
+    {
+      "name": "NCFF",
+      "presenter": "Nevada City Film Festival presents",
+      "phone": "(530) 362-8601",
+      "email": "info@nevadacityfilmfestival.com",
+      "website": "https://nevadacityfilmfestival.com/",
+      "logo": "https://nevadatheatre.com/wp-content/uploads/2022/08/mec-thumb-83-83-ncff-organizer.jpg"
+    },
+    {
+      "name": "Nevada County Community Library",
+      "phone": "530-265-7078",
+      "email": "cindy.pawlowski@co.nevada.ca.us",
+      "website": "https://www.mynevadacounty.com/290/Library",
+      "logo": "https://nevadatheatre.com/wp-content/uploads/2020/02/mec-thumb-83-83-event-organizer-nccl-thumbnail.jpg"
+    },
+    {
+      "name": "Nevada County Superintendent of Schools",
+      "phone": "(530) 478-6400",
+      "website": "https://nevco.org/",
+      "logo": "https://nevadatheatre.com/wp-content/uploads/2020/02/mec-thumb-83-83-event-organizer-nevco-thumbnail.jpg"
+    },
+    {
+      "name": "Nevada Theatre Film Series",
+      "phone": "(530) 477-1100",
+      "email": "mainoffice@sierratheaters.com",
+      "website": "http://sierratheaters.com/location/5790/The-Nevada-Theatre-Film-Series-Showtimes",
+      "logo": "https://nevadatheatre.com/wp-content/uploads/2019/12/mec-thumb-83-83-event-organizer-nevada-theatre-film-series-thumbnail.jpg"
+    },
+    {
+      "name": "NOBODY Theatre",
+      "website": "https://nobodytheatre.com/",
+      "logo": "https://nevadatheatre.com/wp-content/uploads/2021/09/mec-thumb-83-83-event-organizer-nobody-theatre-company-thumbnail.jpg"
+    },
+    {
+      "name": "Onyx Downtown",
+      "presenter": "The Onyx Downtown presents",
+      "phone": "(530) 265-8262",
+      "email": "info@theonyxtheatre.com",
+      "website": "https://theonyxtheatre.com/",
+      "logo": "https://nevadatheatre.com/wp-content/uploads/2022/06/mec-thumb-83-83-event-organizer-onyx-downtown-thumbnail.jpg"
+    },
+    {
+      "name": "Paul Emery Music",
+      "presenter": "Paul Emery presents",
+      "phone": "(530) 205-0972",
+      "email": "paulemerymusic@yahoo.com",
+      "website": "https://paulemerymusic.com/",
+      "logo": "https://nevadatheatre.com/wp-content/uploads/2019/12/mec-thumb-83-83-event-organizer-paul-emery-presents-thumbnail.jpg"
+    },
+    {
+      "name": "Sierra Theatre Company",
+      "presenter": "Sierra Theatre Company presents",
+      "phone": "530-206-3263",
+      "email": "info@sierratheatrecompany.org",
+      "website": "https://www.sierratheatrecompany.org/",
+      "logo": "https://nevadatheatre.com/wp-content/uploads/2025/09/mec-thumb-83-83-STC.png"
+    },
+    {
+      "name": "Super Nova Circus",
+      "presenter": "Super Nova Circus presents"
+    },
+    {
+      "name": "SYRCL South Yuba River Citizens League",
+      "presenter": "SYRCL presents",
+      "phone": "(530) 265-5961",
+      "email": "info@yubariver.org",
+      "website": "https://yubariver.org/",
+      "logo": "https://nevadatheatre.com/wp-content/uploads/2019/12/mec-thumb-83-83-event-organizer-wild-scenic-thumbnail.jpg"
+    },
+    {
+      "name": "The Lyric Rose Theatre Company",
+      "presenter": "Lyric Rose presents",
+      "website": "https://lyricrosetheatre.com/",
+      "logo": "https://nevadatheatre.com/wp-content/uploads/2022/12/mec-thumb-83-83-TheLyricRoseTheatreCompany.png"
+    },
+    {
+      "name": "Truth or Dare Productions",
+      "presenter": "Truth or Dare presents",
+      "phone": "(530) 913-3674",
+      "email": "truthordaredance@gmail.com",
+      "website": "https://www.truthordareproductions.com/",
+      "logo": "https://nevadatheatre.com/wp-content/uploads/2021/09/mec-thumb-83-83-Truth-or-Dare-Productions-Organizer.jpg"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+name: Copy images from WordPress
+# One-time job before the old WordPress site is switched off: copies every picture the new site
+# still loads from nevadatheatre.com/wp-content into assets/wp/ and points the site at the copies.
+# Run it by hand: Actions tab -> "Copy images from WordPress" -> Run workflow. Safe to run again.
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Copy the pictures
+        id: copy
+        run: python3 tools/import_wp_images.py
+        continue-on-error: true
+      - name: Save them to the repository
+        run: |
+          git config user.name "image-copy-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "Copy images from WordPress into the site" && git push)
+      - name: Report pictures that could not be copied
+        if: steps.copy.outcome == 'failure'
+        run: echo "Some pictures could not be copied. Open the 'Copy the pictures' step above for the list." && exit 1

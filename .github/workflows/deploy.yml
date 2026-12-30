@@ -1,0 +1,37 @@
+name: Publish website
+# Rebuilds and publishes the site whenever anything changes (an event saved on the admin page,
+# an event added from email, the nightly Instagram refresh). One-time setup:
+# repo Settings -> Pages -> Source: "GitHub Actions".
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ["Update Instagram feed", "Copy images from WordPress"]
+    types: [completed]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: pages
+        uses: actions/configure-pages@v6
+      - name: Check the events file
+        run: python3 tools/check_events.py
+      - name: Build pages, event data for Google, sitemap
+        run: python3 tools/build.py --out _site --url "${{ steps.pages.outputs.base_url }}"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5

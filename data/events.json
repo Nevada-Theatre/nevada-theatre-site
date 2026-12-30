@@ -1,0 +1,138 @@
+{
+  "_readme": "One entry per show. A multi-day run is ONE entry with several performances. Dates are YYYY-MM-DD, times are 24h HH:MM, Pacific time. series: nevada-theatre | onyx-downtown | nt-live. Venue: leave it out; every event is at the Nevada Theatre (data/venue.json) unless it has its own \"venue\". Organizer: copy the matching entry from data/organizers.json. Image: every event needs a poster in \"image\" (a file saved under assets/uploads/); if none can be found, leave it empty and tell Todd.",
+  "events": [
+    {
+      "id": "legacy-little-women-2026",
+      "title": "Little Women",
+      "presenter": "LeGacy Presents",
+      "series": "nevada-theatre",
+      "categories": [
+        "Theatre",
+        "Holiday",
+        "Live"
+      ],
+      "runLabel": "December 4 – 27, 2026",
+      "image": "https://nevadatheatre.com/wp-content/uploads/2026/10/littlewomenposter.png",
+      "summary": "LeGacy Presents' beloved stage adaptation of Louisa May Alcott's classic, directed by Sands Hall. Every weekend in December.",
+      "description": [
+        "LeGacy Presents brings back its stage adaptation of Louisa May Alcott's Little Women, directed by Sands Hall and first staged in 1999.",
+        "Sarah Reid plays Jo March, with Syreena Cain as Meg, Zoe Dockery as Beth, and Pele Sweeney Moradi and Shiloh Davis as young and older Amy."
+      ],
+      "tickets": "https://legacyproductions.thundertix.com/events/272841",
+      "price": "",
+      "organizer": {
+        "name": "LeGacy Presents",
+        "phone": "(530) 268-5419",
+        "email": "info@legacypresents.com",
+        "website": "http://www.legacypresents.com/index.html",
+        "logo": "https://nevadatheatre.com/wp-content/uploads/2019/12/mec-thumb-83-83-event-organizer-legacy-thumbnail.jpg"
+      },
+      "performances": [
+        {
+          "date": "2026-12-17",
+          "time": "19:00"
+        },
+        {
+          "date": "2026-12-18",
+          "time": "19:30"
+        },
+        {
+          "date": "2026-12-19",
+          "time": "19:30"
+        },
+        {
+          "date": "2026-12-20",
+          "time": "14:00"
+        },
+        {
+          "date": "2026-12-24",
+          "time": "14:00"
+        },
+        {
+          "date": "2026-12-26",
+          "time": "19:30"
+        },
+        {
+          "date": "2026-12-27",
+          "time": "14:00"
+        }
+      ]
+    },
+    {
+      "id": "kvmr-holiday-hoedown-2026",
+      "title": "KVMR's 5th Annual Holiday Hoedown",
+      "presenter": "KVMR 89.5 FM",
+      "series": "nevada-theatre",
+      "categories": [
+        "Music",
+        "Holiday",
+        "Fundraiser"
+      ],
+      "runLabel": "",
+      "image": "",
+      "summary": "Eight local acts celebrate the season to benefit KVMR's Bridge Street Project.",
+      "description": [
+        "Kick off the holidays with original and traditional winter music by Rita Hosking & Sean Feder, Debby McClatchy, Strum Bums Ukulele Orchestra, Sabrina Blackburn, Sibling Revelry, Velvy Appleton & Rebecca Chourre, Dingbat Superminx and Sands Hall, with Peter Wilson as Master of Ceremonies.",
+        "A fundraiser for The Bridge Street Project, produced by Paul Emery. Doors at 6pm. Last year's show sold out."
+      ],
+      "tickets": "",
+      "price": "",
+      "organizer": {
+        "name": "KVMR 89.5 FM",
+        "website": "https://www.kvmr.org/"
+      },
+      "performances": [
+        {
+          "date": "2026-12-08",
+          "time": "19:00",
+          "note": "Doors 6pm"
+        }
+      ],
+      "source": "Email from KVMR, Nov 18 2026: \"KVMR's Holiday Hoedown Dec 8\""
+    },
+    {
+      "id": "supernova-circus-ritual-2027",
+      "title": "Ritual",
+      "presenter": "Super Nova Circus presents",
+      "series": "nevada-theatre",
+      "categories": [
+        "Circus",
+        "Performance",
+        "Family"
+      ],
+      "runLabel": "January 8 – 9, 2027",
+      "image": "https://nevadatheatre.com/wp-content/uploads/2026/12/Ritual-2027.png",
+      "summary": "World-class circus and performing arts return to the historic Nevada Theatre.",
+      "description": [
+        "World-class circus and performing arts, returning to the historic Nevada Theatre! Join us for our January RITUAL!",
+        "We believe that performance art holds true magic, opening portals between creators and audience. Portals of possibility, inspiration, and joy, radiating from the stage like an alchemical wave and shifting the energy around us.",
+        "A show is community, gathering, and ceremony. It is ritual. It is a celebration and a conduit to the divine, and human potential. Circus, movement arts, and performance are poetry beyond words, sparking the embers deep within our souls and igniting the fire within. We believe in keeping this ancient, sacred flame alive!",
+        "Showtimes: Friday and Saturday evening, the full 2-hour Ritual with an intermission (doors 6:30, show 7–9pm). Saturday Kids Mini Matinee, a one-hour circus mini for little ones under 10 (doors 1:30, show 2–3pm).",
+        "All ages welcome to all shows; children under 10 are best suited for the matinee. Beer, wine, and snacks available."
+      ],
+      "tickets": "https://www.eventbrite.com/e/super-nova-circus-ritual-tickets-1995536385046",
+      "price": "",
+      "organizer": {
+        "name": "Super Nova Circus"
+      },
+      "performances": [
+        {
+          "date": "2027-01-08",
+          "time": "19:00",
+          "note": "Doors 6:30"
+        },
+        {
+          "date": "2027-01-09",
+          "time": "14:00",
+          "note": "Kids Mini Matinee · Doors 1:30"
+        },
+        {
+          "date": "2027-01-09",
+          "time": "19:00",
+          "note": "Doors 6:30"
+        }
+      ],
+      "source": "Email from Nevada Theatre (Chase), Dec 14 2026: \"Event for Website\""
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+"""Build the published site into an output folder.
+
+Run automatically by .github/workflows/deploy.yml on every change. Nobody needs to run it by hand.
+From data/events.json it makes, with no extra input:
+  - a finished page for every show at events/<id>/ (readable by search engines without JavaScript)
+  - schema.org Event data on each of those pages, one entry per performance, so Google can list the shows
+  - a title, description, canonical link and share image (Open Graph / Twitter) on every page
+  - sitemap.xml, robots.txt, a 404 page, and redirects from the old WordPress page addresses
+
+Usage: python3 tools/build.py --out _site --url https://nevadatheatre.com
+"""
+import argparse, datetime, html, json, pathlib, re, shutil
+from zoneinfo import ZoneInfo
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+TZ = ZoneInfo("America/Los_Angeles")
+NAME = "Nevada Theatre"
+DEFAULT_VENUE = json.loads((ROOT / "data" / "venue.json").read_text())  # every event is here unless it has its own "venue"
+
+def place(v, kind="Place"):
+    """schema.org location from a venue entry (data/venue.json or an event's own "venue")."""
+    out = {"@type": kind, "name": v["name"],
+           "address": {"@type": "PostalAddress", "streetAddress": v.get("street", ""), "addressLocality": v.get("city", ""),
+                       "addressRegion": v.get("region", ""), "postalCode": v.get("postalCode", ""), "addressCountry": v.get("country", "US")}}
+    digits = re.sub(r"\D", "", v.get("phone") or "")
+    if len(digits) == 10: out["telephone"] = f"+1-{digits[:3]}-{digits[3:6]}-{digits[6:]}"
+    return out
+
+VENUE = place(DEFAULT_VENUE, "PerformingArtsTheater")
+venue_of = lambda e: e["venue"] if (e.get("venue") or {}).get("name") else DEFAULT_VENUE
+venue_line = lambda v: ", ".join(x for x in [v.get("street"), ", ".join(y for y in [v.get("city"), " ".join(z for z in [v.get("region"), v.get("postalCode")] if z)] if y)] if x)
+DEFAULT_IMAGE = "https://nevadatheatre.com/wp-content/uploads/2019/12/nevada-theatre-side-steve-hillis-01.jpg"  # share picture for pages and for events with no poster
+FALLBACK_IMAGE = "assets/event-fallback.svg"  # shown on the page for an event with no poster
+PAGES = {  # page file -> (title, description)
+    "index.html": ("Nevada Theatre · Nevada City, CA · Est. 1865", "The Nevada Theatre is the oldest continuously operated theatre venue on the West Coast. Live theatre, music, film and events in downtown Nevada City, California."),
+    "events.html": ("Upcoming Events · Nevada Theatre", "Every upcoming show, concert, film and performance at the Nevada Theatre in Nevada City, California, with dates, times and tickets."),
+    "calendar.html": ("Calendar · Nevada Theatre", "Month-by-month calendar of events at the Nevada Theatre, including Onyx Downtown films and National Theatre Live screenings."),
+    "gallery.html": ("Gallery · Nevada Theatre", "Photos of the renovated Nevada Theatre interior and the auditorium mural by Sarah Coleman."),
+    "contact.html": ("Contact & Rentals · Nevada Theatre", "Contact the Nevada Theatre at 401 Broad Street, Nevada City, CA. Phone, email, office hours, rental inquiries and donations."),
+}
+SKIP = {"tools", ".github", ".git", "README.md", "_site", "event.html"}
+TEST_HOST = re.compile(r"^https?://([^/]+\.github\.io|localhost|127\.)", re.I)  # addresses search engines should ignore
+esc = lambda s: html.escape(str(s or ""), quote=True)
+
+
+def paragraphs(e):
+    d = e.get("description") or e.get("summary") or ""
+    return [p for p in (d if isinstance(d, list) else [d]) if p]
+
+def full_title(e):
+    pres = re.sub(r"\s*presents$", "", e.get("presenter") or "", flags=re.I)
+    return f"{pres} presents {e['title']}" if pres else e["title"]
+
+def when(p):
+    return datetime.datetime.fromisoformat(f"{p['date']}T{p.get('time') or '00:00'}").replace(tzinfo=TZ)
+
+def nice(dt):
+    t = dt.strftime("%-I:%M %p").replace(":00", "")
+    return dt.strftime("%a, %b %-d, %Y"), t
+
+def run_text(e, perfs):
+    if e.get("runLabel"): return e["runLabel"]
+    if not perfs: return ""
+    a, b = when(perfs[0]), when(perfs[-1])
+    if a.date() == b.date(): return " · ".join(nice(a))
+    return f"{a.strftime('%b %-d')} – {b.strftime('%b %-d, %Y')}"
+
+def absolute(url, site):
+    return url if re.match(r"https?://", url or "") else f"{site}/{(url or '').lstrip('/')}"
+
+def schema_type(e):
+    cats = " ".join(e.get("categories") or []).lower()
+    if e.get("series") in ("onyx-downtown", "nt-live") or "film" in cats: return "ScreeningEvent"
+    if "theatre" in cats or "theater" in cats: return "TheaterEvent"
+    if "music" in cats or "concert" in cats: return "MusicEvent"
+    if "dance" in cats: return "DanceEvent"
+    if "comedy" in cats: return "ComedyEvent"
+    return "Event"
+
+def event_schema(e, perfs, url, site):
+    desc = " ".join(paragraphs(e))[:500]
+    out = []
+    for p in perfs:
+        item = {"@type": schema_type(e), "name": full_title(e), "startDate": when(p).isoformat(),
+                "eventStatus": "https://schema.org/EventScheduled",
+                "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+                "location": place(e["venue"]) if (e.get("venue") or {}).get("name") else VENUE, "url": url, "description": desc,
+                "image": [absolute(e["image"], site)] if e.get("image") else [absolute(DEFAULT_IMAGE, site)]}
+        org = e.get("organizer") or {}
+        if org.get("name"):
+            item["organizer"] = {"@type": "Organization", "name": org["name"], **({"url": org["website"]} if org.get("website") else {})}
+        if e.get("tickets"):
+            offer = {"@type": "Offer", "url": e["tickets"], "availability": "https://schema.org/InStock"}
+            m = re.search(r"\$\s*(\d+(?:\.\d\d)?)", e.get("price") or "")
+            if m: offer.update(price=m.group(1), priceCurrency="USD")
+            elif re.search(r"\bfree\b", e.get("price") or "", re.I): offer.update(price="0", priceCurrency="USD")
+            item["offers"] = offer
+        out.append(item)
+    return {"@context": "https://schema.org", "@graph": out}
+
+def head_tags(title, desc, url, image, extra=""):
+    return (f'<title>{esc(title)}</title>\n<meta name="description" content="{esc(desc)}">\n<link rel="canonical" href="{esc(url)}">\n'
+            f'<meta property="og:site_name" content="{NAME}">\n<meta property="og:type" content="website">\n<meta property="og:title" content="{esc(title)}">\n'
+            f'<meta property="og:description" content="{esc(desc)}">\n<meta property="og:url" content="{esc(url)}">\n<meta property="og:image" content="{esc(image)}">\n'
+            f'<meta name="twitter:card" content="summary_large_image">\n{extra}')
+
+def ld(obj):
+    return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
+
+def set_head(page, tags):
+    """Replace the page's own title/description/og tags with the generated ones."""
+    page = re.sub(r"<title>.*?</title>\s*", "", page, flags=re.S)
+    page = re.sub(r'<meta (?:name="description"|property="og:[^"]+")[^>]*>\s*', "", page)
+    return page.replace("</head>", tags + "</head>", 1)
+
+def event_page(template, e, site):
+    perfs = sorted(e.get("performances") or [], key=lambda p: (p["date"], p.get("time", "")))
+    url = f"{site}/events/{e['id']}/"
+    title = f"{full_title(e)} · {NAME}"
+    run = run_text(e, perfs)
+    desc = (f"{run}. " if run else "") + (e.get("summary") or " ".join(paragraphs(e)))
+    desc = desc if len(desc) <= 160 else desc[:157].rsplit(" ", 1)[0] + "…"
+    image = absolute(e["image"], site) if e.get("image") else absolute(DEFAULT_IMAGE, site)
+    org = e.get("organizer") or {}
+    rows = "".join(f'<li><span>{nice(when(p))[0]}{"<br><small class=muted>" + esc(p["note"]) + "</small>" if p.get("note") else ""}</span><b>{nice(when(p))[1]}</b></li>' for p in perfs)
+    body = (f'<div><img src="{esc(e.get("image") or FALLBACK_IMAGE)}" alt="{esc(e["title"] + " poster" if e.get("image") else NAME)}" style="margin-bottom:24px;width:100%">'
+            f'{f"<p><b>{esc(run)}</b></p>" if run else ""}' + "".join(f"<p>{esc(p)}</p>" for p in paragraphs(e)) +
+            (f'<p>Get your tickets <a href="{esc(e["tickets"])}"><b>HERE</b></a>.</p>' if e.get("tickets") else "") + "</div><aside>" +
+            (f'<div class="box"><a class="btn-tix" href="{esc(e["tickets"])}">Tickets</a>{f"<p><b>Cost:</b> {esc(e["price"])}</p>" if e.get("price") else ""}</div>' if e.get("tickets") or e.get("price") else "") +
+            f'<div class="box"><h4>{"All performances" if len(perfs) > 1 else "Date and time"}</h4><ul class="perf">{rows}</ul></div>'
+            f'<div class="box"><h4>Location</h4><p style="margin:0;font-size:.85rem">{esc(venue_of(e)["name"])}<br>{esc(venue_line(venue_of(e)))}</p></div>' +
+            (f'<div class="box"><h4>Organizer</h4><p style="margin:0;font-size:.85rem"><b>{esc(org["name"])}</b></p></div>' if org.get("name") else "") + "</aside>")
+    page = template.replace('<meta name="robots" content="noindex">\n', "")
+    page = set_head(page, head_tags(title, desc, url, image, ld(event_schema(e, perfs, url, site))))
+    page = page.replace("<head>", '<head><base href="../../">', 1)
+    page = page.replace('<body data-page="event">', f'<body data-page="event" data-event-id="{esc(e["id"])}">', 1)
+    page = page.replace('<span id="ev-crumb"></span>', f'<span id="ev-crumb">{esc(e["title"])}</span>')
+    page = re.sub(r'(<h1 id="ev-title"[^>]*>).*?</h1>', lambda m: m.group(1) + esc(full_title(e)) + "</h1>", page)
+    page = page.replace('<div class="detail" id="detail"></div>', f'<div class="detail" id="detail">{body}</div>')
+    assert f'id="detail">{body[:20]}' in page, "event.html template changed; update tools/build.py"
+    return page
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="_site")
+    ap.add_argument("--url", default="https://nevadatheatre.com", help="public address of the site, no trailing slash needed")
+    a = ap.parse_args()
+    site, out = a.url.rstrip("/"), pathlib.Path(a.out).resolve()
+    if out.exists(): shutil.rmtree(out)
+    out.mkdir(parents=True)
+    for item in ROOT.iterdir():
+        if item.name in SKIP or item.resolve() == out: continue
+        (shutil.copytree if item.is_dir() else shutil.copy2)(item, out / item.name)
+
+    events = json.loads((ROOT / "data" / "events.json").read_text())["events"]
+    today = datetime.datetime.now(TZ).date()
+    upcoming = lambda e: any(when(p).date() >= today for p in e.get("performances") or [])
+
+    # per-event pages (event.html?id= keeps working as a fallback and is marked noindex)
+    template = (ROOT / "event.html").read_text()
+    shutil.copy2(ROOT / "event.html", out / "event.html")
+    for e in events:
+        d = out / "events" / e["id"]; d.mkdir(parents=True)
+        (d / "index.html").write_text(event_page(template, e, site))
+    js = out / "assets" / "site.js"
+    src = js.read_text(); assert "const PRETTY_EVENT_URLS = false;" in src
+    js.write_text(src.replace("const PRETTY_EVENT_URLS = false;", "const PRETTY_EVENT_URLS = true;", 1))
+
+    # head tags on the main pages; plain links to every upcoming show on the events page
+    links = "".join(f'<p><a href="events/{esc(e["id"])}/">{esc(full_title(e))}</a>: {esc(run_text(e, sorted(e["performances"], key=lambda p: (p["date"], p.get("time", "")))))}</p>'
+                    for e in events if upcoming(e))
+    for name, (title, desc) in PAGES.items():
+        page = (ROOT / name).read_text()
+        url = f"{site}/" if name == "index.html" else f"{site}/{name}"
+        extra = ld({"@context": "https://schema.org", **VENUE, "url": f"{site}/", "image": absolute(DEFAULT_IMAGE, site), "foundingDate": "1865",
+                    "sameAs": ["https://www.facebook.com/nevadatheatre", "https://www.instagram.com/nevadatheatre"]}) if name == "index.html" else ""
+        page = set_head(page, head_tags(title, desc, url, absolute(DEFAULT_IMAGE, site), extra))
+        if name == "events.html":
+            page = page.replace('<div class="empty">Loading…</div>', links or '<div class="empty">No events found.</div>')
+        (out / name).write_text(page)
+
+    stamp = today.isoformat()
+    urls = [f"{site}/"] + [f"{site}/{n}" for n in PAGES if n != "index.html"] + [f"{site}/events/{e['id']}/" for e in events]
+    (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+        "".join(f"  <url><loc>{esc(u)}</loc><lastmod>{stamp}</lastmod></url>\n" for u in urls) + "</urlset>\n")
+    (out / "robots.txt").write_text(f"User-agent: *\nDisallow: /admin/\n\nSitemap: {site}/sitemap.xml\n")
+    nf = set_head((ROOT / "events.html").read_text(), head_tags(f"Page not found · {NAME}", "That page could not be found.", f"{site}/", absolute(DEFAULT_IMAGE, site), '<meta name="robots" content="noindex">\n'))
+    base = re.sub(r"^https?://[^/]+", "", site) + "/"
+    nf = nf.replace("<head>", f'<head><base href="{esc(base)}">', 1).replace('<h1 style="font-size:2rem">Events</h1>', '<h1 style="font-size:2rem">Page not found</h1><p>That page has moved or no longer exists. Here is what\'s coming up:</p>')
+    (out / "404.html").write_text(nf)
+    # the old WordPress addresses (/events/, /calendar/, /contact/, /gallery/) keep working
+    for old in ("events", "calendar", "contact", "gallery"):
+        (out / old).mkdir(exist_ok=True)
+        (out / old / "index.html").write_text(f'<!DOCTYPE html><meta charset="utf-8"><title>{NAME}</title><link rel="canonical" href="{esc(site)}/{old}.html">'
+                                              f'<meta http-equiv="refresh" content="0; url=../{old}.html"><a href="../{old}.html">Continue</a>\n')
+    if TEST_HOST.search(site):  # test address: keep every page out of search results until the real domain is in use
+        for p in out.rglob("*.html"):
+            t = p.read_text()
+            if 'name="robots"' not in t: p.write_text(re.sub(r"(<meta charset=[^>]*>)", r'\1<meta name="robots" content="noindex">', t, count=1))
+    (out / ".nojekyll").write_text("")
+    print(f"Built {len(events)} event pages, {len(urls)} sitemap URLs -> {out}")
+
+if __name__ == "__main__":
+    main()
