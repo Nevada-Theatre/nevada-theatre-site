@@ -86,6 +86,7 @@ If the token ever lapses, the workflow opens an issue in this repo; repeat steps
 - a finished page per show at `events/<id>/`, readable without JavaScript
 - schema.org Event data (one entry per performance, with the ticket link) so Google can list the shows
 - title, description, canonical link, icon and share image on every page
+- a wide share image per show, with the whole poster on it, for Facebook, texts and other link previews
 - plain links to every upcoming show on the home, events and calendar pages, so search engines find shows that sit behind a button
 - `sitemap.xml`, `robots.txt` and a 404 page
 - redirects from old addresses, listed in `data/redirects.json` (add a line there if a page ever moves)
