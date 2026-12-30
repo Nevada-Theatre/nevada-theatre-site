@@ -204,6 +204,17 @@ function monthGroups(rows) {
   return html ? html + "</div>" : "";
 }
 
+const LIST_STEP = 10, POSTER_STEP = 6; // how many events / posters show before "Load More", and how many each press adds
+function loadMore(el, items, step, render) {
+  let n = step;
+  const draw = from => {
+    el.innerHTML = render(items.slice(0, n)) + (n < items.length ? `<div class="more"><button class="btn" type="button">Load More</button></div>` : "");
+    if (from) { const added = [...el.querySelectorAll(".erow,.film-card")].slice(from); added.forEach(x => x.classList.add("fresh")); const a = added[0] && (added[0].matches("a") ? added[0] : added[0].querySelector("h3 a")); if (a) a.focus({ preventScroll: true }); }
+    const b = el.querySelector(".more button"); if (b) b.onclick = () => { const was = n; n += step; draw(was); };
+  };
+  draw(0);
+}
+
 /* ---------- pages ---------- */
 const PAGES = {
   async home() {
@@ -215,8 +226,8 @@ const PAGES = {
     for (const s of ["onyx-downtown", "nt-live"]) {
       const el = document.getElementById("series-" + s); if (!el) continue;
       const r = upcomingRows(all.filter(e => e.series === s));
-      el.innerHTML = r.length ? `<div class="films">${[...new Set(r.map(x => x.e))].map(film).join("")}</div>`
-        : `<p class="none-yet">New screenings are on the way. Check back soon.</p>`;
+      if (r.length) loadMore(el, [...new Set(r.map(x => x.e))], POSTER_STEP, x => `<div class="films">${x.map(film).join("")}</div>`);
+      else el.innerHTML = `<p class="none-yet">New screenings are on the way. Check back soon.</p>`;
     }
     try {
       const ig = await (await fetch("data/instagram.json", { cache: "no-cache" })).json();
@@ -224,7 +235,7 @@ const PAGES = {
       if (el && ig.posts.length) el.innerHTML = `<div class="ig-head"><img src="${IMG}2021/09/nevada-theatre-header.png" alt=""><div><h3>${esc(ig.profile.username)}</h3><p>${esc(ig.profile.bio)}</p></div></div>
         <div class="ig">${ig.posts.slice(0, 8).map(p => `<a class="${p.video ? "video" : ""}" href="${esc(p.url)}" target="_blank" rel="noopener" style="background-image:url('${esc(p.image)}')"><span>${esc(p.caption)}</span></a>`).join("")}</div>`;
     } catch (_) {}
-    document.getElementById("events-list").innerHTML = monthGroups(upcomingRows(all)) || `<div class="empty">No event found!</div>`;
+    loadMore(document.getElementById("events-list"), upcomingRows(all), LIST_STEP, x => monthGroups(x) || `<div class="empty">No event found!</div>`);
     const jump = /^#[\w-]+$/.test(location.hash) && document.querySelector(location.hash); // the page grew while loading: land on the section asked for
     if (jump) jump.scrollIntoView({ behavior: "instant" });
   },
@@ -247,7 +258,7 @@ const PAGES = {
     const opts = [["all", "All events"], ...Object.entries(SITE.series).map(([k, v]) => [k, v.label])];
     const draw = () => {
       fEl.innerHTML = opts.map(([k, l]) => `<button data-k="${k}" aria-pressed="${k === filter}">${l}</button>`).join("");
-      listEl.innerHTML = monthGroups(upcomingRows(all.filter(e => filter === "all" || e.series === filter))) || `<div class="empty">No event found!</div>`;
+      loadMore(listEl, upcomingRows(all.filter(e => filter === "all" || e.series === filter)), LIST_STEP, x => monthGroups(x) || `<div class="empty">No event found!</div>`);
     };
     fEl.addEventListener("click", ev => { const k = ev.target.dataset.k; if (k) { filter = k; draw(); } });
     draw();
