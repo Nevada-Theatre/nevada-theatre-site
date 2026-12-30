@@ -80,6 +80,9 @@ If the token ever lapses, the workflow opens an issue in this repo; repeat steps
 - Uploaded pictures are resized in the browser and saved to `assets/uploads/`.
 - `admin/?demo` is a practice mode that saves nothing.
 
+## Visitor stats
+Page views are counted by [GoatCounter](https://www.goatcounter.com), which is free for a site this size and uses no cookies. The account belongs to the theatre. To switch it on, put the account name in `stats` at the top of `assets/site.js` (`nevadatheatre` for `nevadatheatre.goatcounter.com`); empty means off. The numbers are at `https://<account name>.goatcounter.com`. The admin page is not counted.
+
 ## Publishing and search engines (automatic)
 `.github/workflows/deploy.yml` runs `tools/build.py` on every change and publishes the result to GitHub Pages (repo Settings → Pages → Source: **GitHub Actions**). The build adds, from `data/events.json` alone:
 
