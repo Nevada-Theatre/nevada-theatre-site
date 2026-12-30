@@ -2,6 +2,168 @@
   "_readme": "One entry per show. A multi-day run is ONE entry with several performances. Dates are YYYY-MM-DD, times are 24h HH:MM, Pacific time. series: nevada-theatre | onyx-downtown | nt-live. Venue: leave it out; every event is at the Nevada Theatre (data/venue.json) unless it has its own \"venue\". Organizer: copy the matching entry from data/organizers.json. Image: every event needs a poster in \"image\" (a file saved under assets/uploads/); if none can be found, leave it empty and tell Todd.",
   "events": [
     {
+      "id": "hamlet-2026",
+      "title": "Shakespeare's Hamlet",
+      "presenter": "Paul Emery presents",
+      "series": "nevada-theatre",
+      "categories": [
+        "Theatre",
+        "Performance",
+        "Live"
+      ],
+      "runLabel": "October 29 – November 8, 2026",
+      "image": "https://nevadatheatre.com/wp-content/uploads/2026/09/2026-10-Hamlet-Ophelia-840.jpg",
+      "summary": "Shakespeare's masterpiece returns to the Nevada Theatre in a bold new production directed by John Deaderick.",
+      "description": [
+        "Thursday to Sunday, with evening shows at 7:30pm, Sunday matinees at 2pm and a special Saturday matinee on October 31.",
+        "Hamlet returns to the historic Nevada Theatre in a new production directed by veteran actor, director and educator John Deaderick, who first directed the play here in 1995. He calls it his swan song, after forty years teaching acting and theatre history at Sierra College.",
+        "The staging is contemporary, with modern costumes, a minimalist set, and an emphasis on language, performance and direct engagement with the audience. It also shines a brighter light on Gertrude and Ophelia.",
+        "Danny McCammon plays Hamlet, with Micah Cone as Claudius, Michaela King as Gertrude, Iona Swift as Ophelia, Ehrland Hollingsworth as Horatio, Michael La Marca as Laertes, Scott Young as Polonius and John Fisher as the Ghost. The ensemble also features Hunter Reed, Ken Miele, Aubrey Puetz, Miles Wolfers, David Jordan, Nicolas Federspiel, Vicki Columbo and Audrey Delgado.",
+        "This production is dedicated to the memories of local theatre artists Dianne Fetterly and George Cloud."
+      ],
+      "tickets": "https://www.onthestage.tickets/show/paul-emery-music/6a84ae4b89ca4306ddfdfa8c/tickets#/productions-view",
+      "price": "$25 general admission / $35 reserved seating",
+      "organizer": {
+        "name": "Paul Emery Music",
+        "phone": "(530) 205-0972",
+        "email": "paulemerymusic@yahoo.com",
+        "website": "https://paulemerymusic.com/",
+        "logo": "assets/wp/2019/12/mec-thumb-83-83-event-organizer-paul-emery-presents-thumbnail.jpg"
+      },
+      "performances": [
+        {
+          "date": "2026-10-29",
+          "time": "19:30"
+        },
+        {
+          "date": "2026-10-30",
+          "time": "19:30"
+        },
+        {
+          "date": "2026-11-01",
+          "time": "14:00",
+          "note": "Matinee"
+        },
+        {
+          "date": "2026-11-05",
+          "time": "19:30"
+        },
+        {
+          "date": "2026-11-06",
+          "time": "19:30"
+        },
+        {
+          "date": "2026-11-07",
+          "time": "19:30"
+        },
+        {
+          "date": "2026-11-08",
+          "time": "14:00",
+          "note": "Matinee"
+        }
+      ]
+    },
+    {
+      "id": "arms-and-the-man-2026",
+      "title": "Arms and the Man",
+      "presenter": "Sierra Theatre Company presents",
+      "series": "nevada-theatre",
+      "categories": [
+        "Theatre",
+        "Performance",
+        "Live"
+      ],
+      "runLabel": "",
+      "image": "https://nevadatheatre.com/wp-content/uploads/2026/09/STC_TBTB_ATM.jpeg",
+      "summary": "A witty romantic comedy that turns traditional ideas of heroism upside down.",
+      "description": [
+        "Set during the Serbo-Bulgarian War, this witty romantic comedy turns traditional ideas of heroism upside down. When a practical Swiss soldier seeks refuge in a young woman's bedroom, her romantic view of war and love is challenged.",
+        "Filled with clever dialogue and surprising twists, Arms and the Man humorously reveals the difference between fantasy and reality in both battle and romance."
+      ],
+      "tickets": "https://sierratheatrecompany.thundertix.com/performances/3265657/section/65474",
+      "price": "",
+      "organizer": {
+        "name": "Sierra Theatre Company",
+        "phone": "530-206-3263",
+        "email": "info@sierratheatrecompany.org",
+        "website": "https://www.sierratheatrecompany.org/",
+        "logo": "assets/wp/2025/09/mec-thumb-83-83-STC.png"
+      },
+      "performances": [
+        {
+          "date": "2026-11-11",
+          "time": "19:00"
+        }
+      ]
+    },
+    {
+      "id": "24-hour-plays-2026",
+      "title": "The 24 Hour Plays",
+      "presenter": "Sierra Theatre Company presents",
+      "series": "nevada-theatre",
+      "categories": [
+        "Theatre",
+        "Performance",
+        "Live"
+      ],
+      "runLabel": "",
+      "image": "https://nevadatheatre.com/wp-content/uploads/2026/11/24hourplays_26.jpeg",
+      "summary": "Six local playwrights, one night to write: The Union's wildest Police Blotters come to life onstage.",
+      "description": [
+        "If you live in Nevada County, you've probably read some of The Union's pretty wild Police Blotters. Well, we've decided to bring them to life onstage in a 24-Hour Play Festival!",
+        "Six local playwrights will have one night to write a 10-minute play featuring a Police Blotter scenario. Each play will be rehearsed and performed the next day. Don't miss this hilarious, 100% community-created event!"
+      ],
+      "tickets": "https://sierratheatrecompany.thundertix.com/events/273665",
+      "price": "",
+      "organizer": {
+        "name": "Sierra Theatre Company",
+        "phone": "530-206-3263",
+        "email": "info@sierratheatrecompany.org",
+        "website": "https://www.sierratheatrecompany.org/",
+        "logo": "assets/wp/2025/09/mec-thumb-83-83-STC.png"
+      },
+      "performances": [
+        {
+          "date": "2026-11-21",
+          "time": "19:00"
+        }
+      ]
+    },
+    {
+      "id": "divas-of-rock-and-pop-2026",
+      "title": "Divas of Rock and Pop",
+      "presenter": "LeGacy Presents",
+      "series": "nevada-theatre",
+      "categories": [
+        "Music",
+        "Performance",
+        "Live"
+      ],
+      "runLabel": "",
+      "image": "https://nevadatheatre.com/wp-content/uploads/2026/10/divasposter.png",
+      "summary": "An electrifying show celebrating the legendary voices that have defined generations of music.",
+      "description": [
+        "LeGacy Presents \"Divas of Rock and Pop\", an electrifying show celebrating the legendary voices that have defined generations of music. Lindsay Grimes, Molly Roth and Erica Lewis are backed by the band Pop Culture (Paul Turner, Steve Sheppard, Elliot Anders and Gregg Zuccaro) as they honor some of the most influential women in pop and rock history, including Cher, Aretha Franklin, Shania Twain and many more.",
+        "Doors open at 7pm and the show starts at 7:30pm, with concessions by the Food Bank of Nevada County."
+      ],
+      "tickets": "https://legacyproductions.thundertix.com/events/272091",
+      "price": "$25 in advance / $35 special reserved seating",
+      "organizer": {
+        "name": "LeGacy Presents",
+        "phone": "(530) 268-5419",
+        "email": "info@legacypresents.com",
+        "website": "http://www.legacypresents.com/index.html",
+        "logo": "assets/wp/2019/12/mec-thumb-83-83-event-organizer-legacy-thumbnail.jpg"
+      },
+      "performances": [
+        {
+          "date": "2026-11-28",
+          "time": "19:30",
+          "note": "Doors 7pm"
+        }
+      ]
+    },
+    {
       "id": "legacy-little-women-2026",
       "title": "Little Women",
       "presenter": "LeGacy Presents",
@@ -28,6 +190,34 @@
         "logo": "assets/wp/2019/12/mec-thumb-83-83-event-organizer-legacy-thumbnail.jpg"
       },
       "performances": [
+        {
+          "date": "2026-12-04",
+          "time": "19:30"
+        },
+        {
+          "date": "2026-12-05",
+          "time": "19:30"
+        },
+        {
+          "date": "2026-12-06",
+          "time": "14:00"
+        },
+        {
+          "date": "2026-12-10",
+          "time": "19:00"
+        },
+        {
+          "date": "2026-12-11",
+          "time": "19:30"
+        },
+        {
+          "date": "2026-12-12",
+          "time": "19:30"
+        },
+        {
+          "date": "2026-12-13",
+          "time": "14:00"
+        },
         {
           "date": "2026-12-17",
           "time": "19:00"
