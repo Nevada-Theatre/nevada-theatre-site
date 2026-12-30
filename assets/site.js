@@ -7,6 +7,8 @@ const SITE = {
   facebook: "https://www.facebook.com/nevadatheatre",
   instagram: "https://www.instagram.com/nevadatheatre",
   newsletter: "https://nevadatheatre.us11.list-manage.com/subscribe?u=9f3a7d10d5655a19888702d9e&id=53525c2f03",
+  paypal: "ntc@nevadatheatre.com",
+  film: "1ACe44QVRSA", // YouTube id of "A Vision of Here"
   series: {
     "nevada-theatre": { label: "Nevada Theatre", cls: "" },
     "onyx-downtown": { label: "Onyx Downtown", cls: "onyx" },
@@ -14,8 +16,12 @@ const SITE = {
   }
 };
 
-const NAV = [
-  ["index.html", "Nevada Theatre"], ["events.html", "Events"], ["calendar.html", "Calendar"], ["contact.html", "Contact"]
+const ONYX_CALENDAR = "https://www.theonyxtheatre.com/onyx-downtown-monthly-calendar/";
+const NAV = [ // page, label, dropdown
+  ["index.html", "Nevada Theatre", [["index.html", "Home"], ["index.html#upcoming-events", "Upcoming Events"], ["index.html#news-and-updates", "News & Updates"], ["gallery.html", "Gallery"], ["index.html#list-of-events", "List of Events"]]],
+  ["events.html", "Events", [["events.html", "All Events"], ["index.html#list-of-events", "List of Upcoming Events"], ["index.html#onyx-downtown", "Onyx Downtown"], [ONYX_CALENDAR, "Onyx Downtown Monthly Calendar"], ["index.html#nt-live", "National Theatre Live"]]],
+  ["calendar.html", "Calendar", [["calendar.html", "Calendar of Events"], [ONYX_CALENDAR, "Onyx Downtown Monthly Calendar"]]],
+  ["contact.html", "Contact", [["contact.html", "Contact Us"], ["contact.html#rentals", "Rental Information"], ["contact.html#donate", "Donate"]]]
 ];
 const IMG = "assets/wp/"; // before WordPress is switched off, tools/import_wp_images.py copies these into assets/wp/ and changes this line
 const ICON = {
@@ -30,13 +36,20 @@ const socials = () => `<div class="social"><a href="${SITE.facebook}" aria-label
 
 function header() {
   const here = document.body.dataset.page === "event" ? "event.html" : (location.pathname.split("/").pop() || "index.html");
-  const links = NAV.map(([h, t]) =>
-    `<li><a href="${h}"${h === here || (here === "event.html" && h === "events.html") ? ' aria-current="page"' : ""}>${t}</a></li>`).join("");
-  return `<header class="site-header"><div class="wrap">
-    <a class="brand" href="index.html"><img src="${IMG}2021/09/nevada-theatre-header.png" alt="Nevada Theatre"></a>
-    <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
-    <div class="nav-wrap"><nav id="nav"><ul>${links}</ul></nav>${socials()}</div></div></header>`;
+  const link = ([h, t], cur) => `<a href="${h}"${/^https/.test(h) ? ' target="_blank" rel="noopener"' : ""}${cur ? ' aria-current="page"' : ""}>${t.replace("&", "&amp;")}</a>`;
+  const links = NAV.map(([h, t, sub]) =>
+    `<li>${link([h, t], h === here || (here === "event.html" && h === "events.html"))}<ul class="sub">${sub.map(x => `<li>${link(x)}</li>`).join("")}</ul></li>`).join("");
+  const home = document.body.dataset.page === "home"; // on the home page the header lies over the photo, in white
+  return `<header class="site-header${home ? " over" : ""}"><div class="wrap">
+    <a class="brand" href="index.html"><img class="logo" src="${IMG}2021/09/nevada-theatre-header.png" alt="Nevada Theatre">${home ? `<img class="logo-white" src="${IMG}2021/09/nevada-theatre-header-white.png" alt="Nevada Theatre">` : ""}</a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i><i></i></button>
+    <div class="nav-shade"></div>
+    <div class="nav-wrap"><nav id="nav"><ul class="top">${links}</ul></nav>${socials()}</div></div></header>`;
 }
+
+/* The same forms the WordPress site used: Mailchimp signup and PayPal donation */
+const newsletterForm = () => `<form class="signup" action="${SITE.newsletter.replace("/subscribe?", "/subscribe/post?").replace("&", "&amp;")}" method="post" target="_blank"><input name="LNAME" aria-label="Last Name" placeholder="Last Name"><input name="FNAME" aria-label="First Name" placeholder="First Name"><input name="EMAIL" type="email" required aria-label="Email Address" placeholder="Email Address*"><button>Subscribe</button></form>`;
+const donateForm = () => `<form class="donate" action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank"><input type="hidden" name="cmd" value="_donations"><input type="hidden" name="business" value="${SITE.paypal}"><input type="hidden" name="item_name" value="Support Nevada Theatre - (change to any amount)"><input type="hidden" name="rm" value="0"><input type="hidden" name="currency_code" value="USD"><button>Donate</button><small>Opens PayPal</small></form>`;
 
 function footer() {
   return `<footer><div class="wrap"><div class="cols">
@@ -47,9 +60,9 @@ function footer() {
     <div><h3>Rental Info</h3><p>Contact Office Manager Chase Coney at <a href="mailto:${SITE.email}"><b>${SITE.email}</b></a> to inquire about rental rates and availability</p>
       <h3 style="margin-top:34px">Events</h3><p><a href="events.html"><b>UPCOMING EVENTS</b></a></p><p><a href="calendar.html"><b>CALENDAR</b></a></p>
       <h3 style="margin-top:34px">Subscribe to our Events Newsletter</h3>
-      <form action="${SITE.newsletter}" method="get" target="_blank"><input name="LNAME" placeholder="Last Name"><input name="FNAME" placeholder="First Name"><input name="EMAIL" type="email" required placeholder="Email Address*"><button>Subscribe</button></form></div>
+      ${newsletterForm()}</div>
     <div><h3>Donate</h3><p>Your contribution will go toward the restoration and preservation of this historic landmark, under the leadership of the Nevada Theatre Commission.</p>
-      <a class="btn light" href="contact.html#donate">Donate</a>
+      ${donateForm()}
       <div class="county"><img src="${IMG}2023/04/image.png" alt="Nevada County, California">Funds were provided through the County of Nevada's American Rescue Plan Act allocation for Community &amp; Economic Resiliency.</div></div>
   </div></div></footer>
   <div class="socket"><div class="wrap"><span>© Copyright - Nevada Theatre</span>${socials()}</div></div>`;
@@ -57,11 +70,68 @@ function footer() {
 document.addEventListener("DOMContentLoaded", () => {
   document.body.insertAdjacentHTML("afterbegin", header());
   document.body.insertAdjacentHTML("beforeend", footer());
-  const btn = document.querySelector(".menu-btn"), nav = document.getElementById("nav");
-  btn.addEventListener("click", () => { nav.classList.toggle("open"); btn.setAttribute("aria-expanded", nav.classList.contains("open")); });
+  document.body.insertAdjacentHTML("beforeend", '<button class="to-top" aria-label="Back to top"></button>');
+  document.querySelectorAll("[data-form]").forEach(el => { el.innerHTML = el.dataset.form === "donate" ? donateForm() : newsletterForm(); });
+  menu(); toTop(); waves();
+  document.querySelectorAll(".fade").forEach(el => whenSeen(el, .5));
   const page = document.body.dataset.page;
   if (PAGES[page]) PAGES[page]();
 });
+
+/* ---------- motion, matched to the WordPress site ---------- */
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches; // visitors who ask their device for less motion
+function whenSeen(el, threshold = .15, delay = 0) { // adds .seen the first time an element scrolls into view; the CSS does the rest
+  if (!("IntersectionObserver" in window)) return;
+  el.classList.add("wait");
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); setTimeout(() => el.classList.add("seen"), delay); } }, { threshold });
+  io.observe(el);
+}
+function menu() { // phone menu: a panel that slides in from the right
+  const btn = document.querySelector(".menu-btn"), nav = document.getElementById("nav");
+  const set = open => { document.documentElement.classList.toggle("menu-open", open); btn.setAttribute("aria-expanded", open); };
+  set(false);
+  btn.addEventListener("click", () => set(btn.getAttribute("aria-expanded") !== "true"));
+  document.querySelector(".nav-shade").addEventListener("click", () => set(false));
+  nav.addEventListener("click", e => { if (e.target.closest("a")) set(false); });
+  document.querySelector(".site-header").addEventListener("keydown", e => { if (e.key === "Escape") { if (btn.getAttribute("aria-expanded") === "true") { set(false); btn.focus(); } else document.activeElement.blur(); } });
+}
+function toTop() {
+  const b = document.querySelector(".to-top"), show = () => b.classList.toggle("on", scrollY > 500);
+  b.addEventListener("click", () => scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" }));
+  addEventListener("scroll", show, { passive: true }); show();
+}
+function waves() { // the layered hills along the top edge of a section
+  document.querySelectorAll("section[data-wave]").forEach(s => s.insertAdjacentHTML("afterbegin", `<div class="wave" aria-hidden="true"><svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path opacity=".33" d="M473,67.3c-203.9,88.3-263.1-34-320.3,0C66,119.1,0,59.7,0,59.7V0h1000v59.7c0,0-62.1,26.1-94.9,29.3c-32.8,3.3-62.8-12.3-75.8-22.1C806,49.6,745.3,8.7,694.9,4.7S492.4,59,473,67.3z"/><path opacity=".66" d="M734,67.3c-45.5,0-77.2-23.2-129.1-39.1c-28.6-8.7-150.3-10.1-254,39.1s-91.7-34.4-149.2,0C115.7,118.3,0,39.8,0,39.8V0h1000v36.5c0,0-28.2-18.5-92.1-18.5C810.2,18.1,775.7,67.3,734,67.3z"/><path d="M766.1,28.9c-200-57.5-266,65.5-395.1,19.5C242,1.8,242,5.4,184.8,20.6C128,35.8,132.3,44.9,89.9,52.5C28.6,63.7,0,0,0,0h1000c0,0-9.9,40.9-83.6,48.1S829.6,47,766.1,28.9z"/></svg></div>`));
+}
+function slider(el, cards) { // one show at a time; moves on every 6 seconds and loops, like the old site
+  const n = cards.length;
+  if (n < 2) { el.innerHTML = `<div class="slider"><div class="slides">${cards.join("")}</div></div>`; return; }
+  el.innerHTML = `<div class="slider" role="group" aria-roledescription="carousel" aria-label="Upcoming events"><div class="slides">${[cards[n - 1], ...cards, cards[0]].join("")}</div></div>
+    <div class="slide-nav"><button data-d="-1">‹ &nbsp;Prev</button><button data-d="1">Next&nbsp; ›</button></div>`;
+  const track = el.querySelector(".slides"); let i = 1, wrap, x0 = null, held = false;
+  const place = move => { track.style.transition = move && !calm() ? "" : "none"; track.style.transform = `translateX(${-100 * i}%)`; [...track.children].forEach((c, k) => { c.inert = k !== i; }); };
+  const settle = () => { clearTimeout(wrap); if (i === 0 || i === n + 1) { i = i ? 1 : n; place(false); track.offsetWidth; } };
+  const go = d => { settle(); i += d; place(true); wrap = setTimeout(settle, 300); };
+  let timer; const run = () => { clearInterval(timer); if (!calm()) timer = setInterval(() => { if (!el.isConnected) return clearInterval(timer); if (!held && !document.hidden && !el.contains(document.activeElement)) go(1); }, 6000); };
+  el.addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b) { go(+b.dataset.d); run(); } });
+  el.addEventListener("pointerenter", e => { held = e.pointerType === "mouse"; }); el.addEventListener("pointerleave", () => { held = false; });
+  track.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+  track.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 45) { go(dx < 0 ? 1 : -1); run(); } });
+  place(false); run();
+}
+function lightbox(items, at = 0) { // items: {image, caption} or {video}
+  const d = document.createElement("dialog"); d.className = "lightbox"; d.setAttribute("aria-label", items[0].video ? "Film" : "Photo gallery");
+  d.innerHTML = `<div class="lb-body"></div>${items.length > 1 ? '<button class="lb-prev" aria-label="Previous photo">‹</button><button class="lb-next" aria-label="Next photo">›</button>' : ""}<button class="lb-close" aria-label="Close">×</button>`;
+  const body = d.querySelector(".lb-body");
+  const show = k => { at = (k + items.length) % items.length; const x = items[at];
+    body.innerHTML = x.video ? `<iframe src="https://www.youtube-nocookie.com/embed/${x.video}?autoplay=1&amp;rel=0" title="A Vision of Here" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`
+      : `<figure><img src="${esc(x.image)}" alt="${esc(x.caption || "Nevada Theatre")}"><figcaption>${esc(x.caption || "")}<span>${at + 1} of ${items.length}</span></figcaption></figure>`; };
+  const close = () => { d.classList.remove("on"); setTimeout(() => { d.close(); d.remove(); }, calm() ? 0 : 300); };
+  d.addEventListener("click", e => { if (e.target.closest(".lb-prev")) show(at - 1); else if (e.target.closest(".lb-next")) show(at + 1); else if (!e.target.closest("img,iframe,figcaption")) close(); });
+  d.addEventListener("keydown", e => { if (items.length > 1 && e.key === "ArrowLeft") show(at - 1); if (items.length > 1 && e.key === "ArrowRight") show(at + 1); });
+  d.addEventListener("cancel", e => { e.preventDefault(); close(); });
+  document.body.append(d); show(at); d.showModal(); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("on")));
+}
 
 /* ---------- data helpers ---------- */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -109,11 +179,11 @@ const upcomingRows = (evs) => { const r = []; evs.forEach(e => upcomingPerfs(e).
 
 function ucard({ e, p }) { // home "Upcoming Events" card: one per performance
   return `<article class="ucard"><div class="info">
-    <div class="dline">${ICON.cal}<b>${p.at.getDate()}</b><span style="font-size:.75rem;color:#999">${p.at.toLocaleDateString("en-US", { month: "long" })}, ${p.at.getFullYear()}</span></div>
-    <div style="font-family:var(--head);text-transform:uppercase;font-size:.8rem;margin-top:-6px">${p.at.toLocaleDateString("en-US", { weekday: "long" })}</div>
+    <div class="dline">${ICON.cal}<b>${String(p.at.getDate()).padStart(2, "0")}</b><span style="font-size:.75rem;color:#999">${p.at.toLocaleDateString("en-US", { month: "long" })}, ${p.at.getFullYear()}</span></div>
+    <div class="wday">${p.at.toLocaleDateString("en-US", { weekday: "long" })}</div>
     <h4><a href="${evUrl(e)}">${esc(e.presenter ? e.presenter.replace(/Presents$/i, "presents").replace(/presents presents$/i,"presents") + " " : "")}${esc(e.title)}</a></h4>
     <div class="meta">${ICON.pin}${esc(venueOf(e) === VENUE ? venueLine(VENUE) : venueOf(e).name + ", " + venueLine(venueOf(e)))}</div><div class="meta">${ICON.clock}${fmtTime(p.at).toLowerCase()}</div>
-    <div style="margin-top:auto"><a class="btn small" href="${evUrl(e)}">View Detail</a></div></div>
+    <div><a class="btn small" href="${evUrl(e)}">View Detail</a></div></div>
     <div class="img" style="background-image:url('${esc(evImg(e))}')"></div></article>`;
 }
 function erow({ e, p }) { // list row: one per performance
@@ -135,8 +205,9 @@ const PAGES = {
   async home() {
     const all = await loadEvents();
     const rows = upcomingRows(all.filter(e => e.series === "nevada-theatre"));
-    document.getElementById("upcoming").innerHTML = rows.length ? rows.slice(0, 6).map(ucard).join("")
-      : `<div class="empty">New shows are being booked. Check back soon or subscribe to our newsletter.</div>`;
+    const up = document.getElementById("upcoming");
+    if (rows.length) slider(up, rows.slice(0, 10).map(ucard));
+    else up.innerHTML = `<div class="empty">New shows are being booked. Check back soon or subscribe to our newsletter.</div>`;
     for (const s of ["onyx-downtown", "nt-live"]) {
       const el = document.getElementById("series-" + s); if (!el) continue;
       const r = upcomingRows(all.filter(e => e.series === s));
@@ -149,11 +220,19 @@ const PAGES = {
         <div class="ig">${ig.posts.slice(0, 8).map(p => `<a class="${p.video ? "video" : ""}" href="${esc(p.url)}" target="_blank" rel="noopener" style="background-image:url('${esc(p.image)}')"><span>${esc(p.caption)}</span></a>`).join("")}</div>`;
     } catch (_) {}
     document.getElementById("events-list").innerHTML = monthGroups(upcomingRows(all)) || `<div class="empty">No event found!</div>`;
+    const jump = /^#[\w-]+$/.test(location.hash) && document.querySelector(location.hash); // the page grew while loading: land on the section asked for
+    if (jump) jump.scrollIntoView({ behavior: "instant" });
   },
 
   async gallery() {
     const g = await (await fetch("data/gallery.json", { cache: "no-cache" })).json();
-    document.getElementById("gallery").innerHTML = g.photos.map(p => `<figure><img src="${esc(p.image)}" alt="${esc(p.caption || "Nevada Theatre")}" loading="lazy">${p.caption ? `<figcaption>${esc(p.caption)}</figcaption>` : ""}</figure>`).join("");
+    const el = document.getElementById("gallery"), full = document.getElementById("gallery-full"), P = g.photos;
+    const grid = P.slice(0, P.length > 3 ? P.length - P.length % 3 : P.length); // whole rows of three; every photo is also shown large below
+    el.innerHTML = grid.map((p, k) => `<button class="tile" data-k="${k}" aria-label="Enlarge photo ${k + 1}"><span><img src="${esc(p.image)}" alt="${esc(p.caption || "Nevada Theatre")}"></span></button>`).join("");
+    full.innerHTML = P.map((p, k) => `<figure><img data-k="${k}" src="${esc(p.image)}" alt="${esc(p.caption || "Nevada Theatre")}" loading="lazy">${p.caption ? `<figcaption>${esc(p.caption)}</figcaption>` : ""}</figure>`).join("");
+    el.querySelectorAll(".tile").forEach((t, k) => whenSeen(t, .1, (k % 3) * 120));
+    el.addEventListener("click", e => { const t = e.target.closest("[data-k]"); if (t) lightbox(P, +t.dataset.k); });
+    document.getElementById("play").addEventListener("click", () => lightbox([{ video: SITE.film }]));
   },
 
   async events() {
@@ -176,6 +255,18 @@ const PAGES = {
     const prevB = document.getElementById("prev"), nextB = document.getElementById("next");
     const perfsOn = d => { const r = []; all.forEach(e => e.performances.forEach(p => { if (p.at.toDateString() === d.toDateString()) r.push({ e, p }); })); return r.sort((a, b) => a.p.at - b.p.at); };
     const item = ({ e, p }) => `<div class="cal-item"><img src="${esc(evImg(e))}" alt=""><div>${p.at.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}<br>${ICON.clock} ${fmtTime(p.at).toLowerCase()}<br><a href="${evUrl(e)}">${esc(e.title)}</a><br><span class="muted">Nevada Theatre</span></div></div>`;
+    const shell = document.querySelector(".cal-shell"), find = document.getElementById("cal-find"), now = new Date().toDateString();
+    const month = step => { // the calendar fades out, changes, and fades back in
+      m += step; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } sel = null; find.value = "";
+      shell.classList.add("turning"); setTimeout(() => { draw(); shell.classList.remove("turning"); }, calm() ? 0 : 300);
+    };
+    const list = () => {
+      const q = find.value.trim().toLowerCase(); let rows, none;
+      if (q.length >= 3) { rows = all.filter(e => `${e.title} ${e.presenter || ""} ${(e.categories || []).join(" ")}`.toLowerCase().includes(q)).flatMap(e => e.performances.map(p => ({ e, p }))).sort((a, b) => a.p.at - b.p.at); none = "No event found!"; }
+      else if (sel) { rows = perfsOn(sel); none = "No events this day."; }
+      else { rows = all.flatMap(e => e.performances.filter(p => p.at.getMonth() === m && p.at.getFullYear() === y).map(p => ({ e, p }))).sort((a, b) => a.p.at - b.p.at); none = "No events this month."; }
+      side.innerHTML = `<div class="fresh">${rows.length ? rows.map(item).join("") : `<div class="empty">${none}</div>`}</div>`;
+    };
     const draw = () => {
       const label = d => d.toLocaleDateString("en-US", { month: "long" });
       title.textContent = new Date(y, m, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
@@ -186,15 +277,16 @@ const PAGES = {
         const d = new Date(start); d.setDate(start.getDate() + i);
         if (i >= 35 && d.getMonth() !== m) break;
         const has = perfsOn(d).length > 0, isSel = sel && d.toDateString() === sel.toDateString();
-        html += `<div class="d ${d.getMonth() !== m ? "out" : ""} ${has ? "has" : ""} ${isSel ? "sel" : ""}" data-d="${d.toISOString()}">${d.getDate()}</div>`;
+        const out = d.getMonth() !== m, cls = `d${out ? " out" : ""}${has && !out ? " has" : ""}${isSel ? " sel" : ""}${d.toDateString() === now ? " today" : ""}`;
+        html += has && !out ? `<button class="${cls}" data-d="${d.toISOString()}" aria-pressed="${!!isSel}">${d.getDate()}</button>` : `<div class="${cls}">${d.getDate()}</div>`;
       }
       el.innerHTML = html;
-      const rows = sel ? perfsOn(sel) : (() => { const r = []; all.forEach(e => e.performances.forEach(p => { if (p.at.getMonth() === m && p.at.getFullYear() === y) r.push({ e, p }); })); return r.sort((a, b) => a.p.at - b.p.at); })();
-      side.innerHTML = rows.length ? rows.map(item).join("") : `<div class="empty">No events this ${sel ? "day" : "month"}.</div>`;
+      el.classList.toggle("picked", !!sel);
+      list();
     };
-    el.addEventListener("click", ev => { const c = ev.target.closest(".d.has"); if (!c) return; const d = new Date(c.dataset.d); sel = sel && sel.toDateString() === d.toDateString() ? null : d; draw(); });
-    prevB.onclick = () => { m--; if (m < 0) { m = 11; y--; } sel = null; draw(); };
-    nextB.onclick = () => { m++; if (m > 11) { m = 0; y++; } sel = null; draw(); };
+    find.addEventListener("input", list);
+    el.addEventListener("click", ev => { const c = ev.target.closest(".d.has"); if (!c) return; const d = new Date(c.dataset.d); sel = sel && sel.toDateString() === d.toDateString() ? null : d; find.value = ""; draw(); const f = el.querySelector(`[data-d="${c.dataset.d}"]`); if (f) f.focus(); });
+    prevB.onclick = () => month(-1); nextB.onclick = () => month(1);
     draw();
   },
 
@@ -207,20 +299,24 @@ const PAGES = {
     document.getElementById("ev-title").textContent = (e.presenter ? e.presenter.replace(/Presents$/i, "presents").replace(/presents presents$/i,"presents") + " " : "") + e.title;
     document.getElementById("ev-crumb").textContent = e.title;
     const now = today0(), o = e.organizer || {}, next = upcomingPerfs(e)[0];
-    el.innerHTML = `<div>
+    const when = next || e.performances[e.performances.length - 1];
+    el.innerHTML = `${when ? `<div class="datebar"><div>${ICON.cal}<p><b>${next ? (e.performances.length > 1 ? "Next show" : "Date") : "Date"}</b>${fmtDate(when.at)}${next ? "" : '<em>This event has passed</em>'}</p></div><div>${ICON.clock}<p><b>Time</b>${fmtTime(when.at)}${when.note ? `<br><small>${esc(when.note)}</small>` : ""}</p></div></div>` : ""}
+      <div>
         <img src="${esc(evImg(e))}" alt="${e.image ? esc(e.title) + " poster" : "Nevada Theatre"}" style="margin-bottom:24px;width:100%">
+        <div class="box story">${(e.categories || []).length ? `<div class="tags">${e.categories.map(c => `<span class="tag">${esc(c)}</span>`).join("")}</div>` : ""}
         ${e.runLabel ? `<p><b>${esc(e.runLabel)}</b></p>` : ""}
         ${(Array.isArray(e.description) ? e.description : [e.description || e.summary || ""]).map(p => `<p>${esc(p)}</p>`).join("")}
-        ${e.tickets ? `<p>Get your tickets <a href="${esc(e.tickets)}" target="_blank" rel="noopener"><b>HERE</b></a>.</p>` : ""}
+        ${e.tickets ? `<p>Get your tickets <a href="${esc(e.tickets)}" target="_blank" rel="noopener"><b>HERE</b></a>.</p>` : ""}</div>
       </div>
       <aside>
-        <div class="box">${e.tickets ? `<a class="btn-tix" href="${esc(e.tickets)}" target="_blank" rel="noopener">Tickets</a>` : ""}
-          ${next ? `<div class="meta" style="font-size:.85rem;color:#444">${ICON.cal}<b>${fmtDate(next.at)}</b></div><div class="meta" style="font-size:.85rem;color:#444;margin-top:6px">${ICON.clock}${fmtTime(next.at)}</div>` : ""}
-          ${e.price ? `<p style="margin:10px 0 0"><b>Cost:</b> ${esc(e.price)}</p>` : ""}</div>
+        ${e.tickets || e.price ? `<div class="box">${e.tickets ? `<a class="btn-tix" href="${esc(e.tickets)}" target="_blank" rel="noopener">Tickets</a>` : ""}${e.price ? `<p style="margin:0"><b>Cost:</b> ${esc(e.price)}</p>` : ""}</div>` : ""}
         ${e.performances.length > 1 ? `<div class="box"><h4>All performances</h4><ul class="perf">${e.performances.map(p => `<li class="${p.at < now ? "past" : ""}"><span>${fmtDate(p.at)}${p.note ? `<br><small class="muted">${esc(p.note)}</small>` : ""}</span><b>${fmtTime(p.at)}</b></li>`).join("")}</ul></div>` : ""}
         <div class="box"><h4>Location</h4><div class="meta" style="font-size:.8rem">${venueHtml(e)}</div></div>
         ${o.name ? `<div class="box"><h4>Organizer</h4>${o.logo ? `<img src="${esc(o.logo)}" alt="" style="width:83px;height:83px;object-fit:cover;border-radius:3px;margin-bottom:8px">` : ""}<p style="margin:0;font-size:.85rem"><b>${esc(o.name)}</b>${o.phone ? `<br>${esc(o.phone)}` : ""}${o.email ? `<br><a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ""}${o.website ? `<br><a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>` : ""}</p></div>` : ""}
-        ${(e.categories || []).length ? `<div class="box"><h4>Category</h4>${e.categories.map(c => `<span class="tag">${esc(c)}</span>`).join("")}</div>` : ""}
       </aside>`;
+    // tabs on the screen edges that slide open to the previous and next show
+    const order = _events.filter(x => x.performances.length).sort((a, b) => a.performances[0].at - b.performances[0].at), k = order.findIndex(x => x.id === e.id);
+    const tab = (x, c, t) => x ? `<a class="ev-tab ${c}" href="${evUrl(x)}" aria-label="${t} event: ${esc(x.title)}"><i>${c === "prev" ? "‹" : "›"}</i><span>${esc(x.title)}</span><img src="${esc(evImg(x))}" alt="" loading="lazy"></a>` : "";
+    if (k >= 0) document.body.insertAdjacentHTML("beforeend", tab(order[k - 1], "prev", "Previous") + tab(order[k + 1], "next", "Next"));
   }
 };
