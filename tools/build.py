@@ -8,6 +8,7 @@ From data/events.json it makes, with no extra input:
   - a title, description, canonical link and share image (Open Graph / Twitter) on every page
   - plain links to every upcoming show on the home, events and calendar pages, and the gallery photos,
     so search engines find them without running JavaScript or pressing any button
+  - small WebP copies of every photo and poster, in several sizes, so each screen downloads only what it needs
   - sitemap.xml, robots.txt, a 404 page, and redirects from old addresses (data/redirects.json)
 
 Usage: python3 tools/build.py --out _site --url https://nevadatheatre.com
@@ -101,6 +102,52 @@ def share_card(e, out):
     card.save(out / path, quality=82, optimize=True, progressive=True)
     return path
 
+PIC_WIDTHS = (160, 320, 640, 960, 1280, 1800)
+
+def make_pictures(out):
+    """Small WebP copies of every photo and poster, whichever way it arrived (admin page, email, Instagram, WordPress).
+    Returns {original: [width, height, address of the copies, [widths]]}. The originals stay; share images are made from them."""
+    pics = {}
+    if Image is None: return pics
+    for folder in ("uploads", "wp", "ig"):
+        for src in sorted((ROOT / "assets" / folder).rglob("*")):
+            if src.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"): continue
+            try:
+                raw = src.read_bytes()
+                im = ImageOps.exif_transpose(Image.open(src))
+                if im.width <= 200 and len(raw) < 20000: continue  # already tiny
+                im = im.convert("RGBA" if "A" in im.getbands() or "transparency" in im.info else "RGB")
+                widths = [w for w in PIC_WIDTHS if w < im.width * .85] + [min(im.width, PIC_WIDTHS[-1])]
+                path = f"assets/pic/{re.sub(r'[^A-Za-z0-9-]+', '-', src.stem)[:50]}-{hashlib.sha1(raw).hexdigest()[:8]}"  # a changed picture gets a new address
+                (out / path).parent.mkdir(parents=True, exist_ok=True)
+                for w in widths:
+                    small = im if w == im.width else im.resize((w, max(1, round(im.height * w / im.width))), Image.LANCZOS)
+                    small.save(out / f"{path}-{w}.webp", quality=80, method=4)
+                if len(widths) == 1 and (out / f"{path}-{widths[0]}.webp").stat().st_size >= len(raw): continue
+            except Exception as err:  # one odd file must never stop the site from publishing
+                print(f"NOTE: {src.relative_to(ROOT)} is used at full size: {err}")
+                continue
+            pics[src.relative_to(ROOT).as_posix()] = [im.width, im.height, path, widths]
+    return pics
+
+def small_pictures(page, pics):
+    """Point the pictures written in a page at the small copies (site.js does the same for the ones it draws)."""
+    def img(m):
+        tag, src = m.group(0), m.group(1)
+        p = pics.get(html.unescape(src))
+        if not p: return tag
+        sizes = "" if "sizes=" in tag else ' sizes="(max-width:1236px) calc(100vw - 40px), 1196px"'
+        copies = ", ".join(f"{p[2]}-{w}.webp {w}w" for w in p[3])
+        return tag.replace(f'src="{src}"', f'src="{src}" srcset="{copies}"{sizes} width="{p[0]}" height="{p[1]}"', 1)
+    def background(m):  # a full-width background photo: a smaller copy on phones
+        p = pics.get(m.group(2))
+        if not p: return m.group(0)
+        small = next((w for w in p[3] if w >= 960), p[3][-1])
+        return (f'<style>.{m.group(1)}{{background-image:url({p[2]}-{p[3][-1]}.webp)}}@media(max-width:767px){{.{m.group(1)}{{background-image:url({p[2]}-{small}.webp)}}}}</style>\n'
+                f'<section class="{m.group(1)}"')
+    page = re.sub(r'<img\b[^>]*?\ssrc="([^"]+)"[^>]*>', img, page)
+    return re.sub(r"""<section class="([\w-]+)" style="background-image:url\('([^']+)'\)\"""", background, page)
+
 def event_schema(e, perfs, url, site, card):
     today = datetime.datetime.now(TZ).date()
     desc = " ".join(paragraphs(e))[:500]
@@ -158,13 +205,13 @@ def event_page(template, e, site, card=None):
     share = {"alt": f"{e['title']} poster", "sized": bool(card)} if e.get("image") else {}
     org = e.get("organizer") or {}
     rows = "".join(f'<li><span>{nice(when(p))[0]}{"<br><small class=muted>" + esc(p["note"]) + "</small>" if p.get("note") else ""}</span><b>{nice(when(p))[1]}</b></li>' for p in perfs)
-    body = (f'<div><img src="{esc(e.get("image") or FALLBACK_IMAGE)}" alt="{esc(e["title"] + " poster" if e.get("image") else NAME)}" style="margin-bottom:24px;width:100%">'
+    body = (f'<div><img src="{esc(e.get("image") or FALLBACK_IMAGE)}" alt="{esc(e["title"] + " poster" if e.get("image") else NAME)}" sizes="(max-width:860px) calc(100vw - 40px), 860px" style="margin-bottom:24px;width:100%">'
             f'{f"<p><b>{esc(run)}</b></p>" if run else ""}' + "".join(f"<p>{esc(p)}</p>" for p in paragraphs(e)) +
             (f'<p>Get your tickets <a href="{esc(e["tickets"])}"><b>HERE</b></a>.</p>' if e.get("tickets") else "") + "</div><aside>" +
             (f'<div class="box"><a class="btn-tix" href="{esc(e["tickets"])}">Tickets</a>{f"<p><b>Cost:</b> {esc(e["price"])}</p>" if e.get("price") else ""}</div>' if e.get("tickets") or e.get("price") else "") +
-            f'<div class="box"><h4>{"All performances" if len(perfs) > 1 else "Date and time"}</h4><ul class="perf">{rows}</ul></div>'
-            f'<div class="box"><h4>Location</h4><p style="margin:0;font-size:.85rem">{esc(venue_of(e)["name"])}<br>{esc(venue_line(venue_of(e)))}</p></div>' +
-            (f'<div class="box"><h4>Organizer</h4><p style="margin:0;font-size:.85rem"><b>{esc(org["name"])}</b></p></div>' if org.get("name") else "") + "</aside>")
+            f'<div class="box"><h2>{"All performances" if len(perfs) > 1 else "Date and time"}</h2><ul class="perf">{rows}</ul></div>'
+            f'<div class="box"><h2>Location</h2><p style="margin:0;font-size:.85rem">{esc(venue_of(e)["name"])}<br>{esc(venue_line(venue_of(e)))}</p></div>' +
+            (f'<div class="box"><h2>Organizer</h2><p style="margin:0;font-size:.85rem"><b>{esc(org["name"])}</b></p></div>' if org.get("name") else "") + "</aside>")
     page = template.replace('<meta name="robots" content="noindex">\n', "")
     page = set_head(page, head_tags(title, desc, url, image, ld(event_schema(e, perfs, url, site, card)), **share))
     page = page.replace("<head>", '<head><base href="../../">', 1)
@@ -202,7 +249,8 @@ def main():
         (d / "index.html").write_text(event_page(template, e, site, share_card(e, out)))
     js = out / "assets" / "site.js"
     src = js.read_text(); assert "const PRETTY_EVENT_URLS = false;" in src
-    js.write_text(src.replace("const PRETTY_EVENT_URLS = false;", "const PRETTY_EVENT_URLS = true;", 1))
+    pics = make_pictures(out); assert "const PICS = {};" in src
+    js.write_text(src.replace("const PRETTY_EVENT_URLS = false;", "const PRETTY_EVENT_URLS = true;", 1).replace("const PICS = {};", f"const PICS = {json.dumps(pics, separators=(',', ':'))};", 1))
 
     # head tags on the main pages; plain links to every upcoming show, which the page scripts then replace
     links = "".join(f'<p><a href="events/{esc(e["id"])}/">{esc(full_title(e))}</a>: {esc(run_text(e, sorted(e["performances"], key=lambda p: (p["date"], p.get("time", "")))))}</p>'
@@ -218,8 +266,6 @@ def main():
                 {"@type": "WebSite", "name": NAME, "url": f"{site}/"},
                 {**VENUE, "@id": f"{site}/#theatre", "url": f"{site}/", "image": absolute(DEFAULT_IMAGE, site), "logo": f"{site}/assets/icon-192.png", "description": desc,
                  "sameAs": ["https://www.facebook.com/nevadatheatre", "https://www.instagram.com/nevadatheatre"]}]})
-            hero = re.search(r"class=\"photo\" style=\"background-image:url\('([^']+)'\)", page)
-            if hero: extra += f'<link rel="preload" as="image" href="{esc(hero.group(1))}" fetchpriority="high">\n'  # the big photo shows sooner
         page = set_head(page, head_tags(title, desc, url, absolute(DEFAULT_IMAGE, site), extra))
         for target, old, new in (("events.html", '<div class="empty">Loading…</div>', links or '<div class="empty">No events found.</div>'),
                                  ("index.html", '<div id="events-list"></div>', f'<div id="events-list">{links}</div>'),
@@ -247,6 +293,8 @@ def main():
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{NAME}</title><link rel="canonical" href="{esc(site)}/{esc(page)}">'
                      f'<meta http-equiv="refresh" content="0; url={esc(site)}/{esc(new)}"></head><body><a href="{esc(site)}/{esc(new)}">Continue</a></body></html>\n')
+    for p in out.rglob("*.html"):
+        if "admin" not in p.relative_to(out).parts: p.write_text(small_pictures(p.read_text(), pics))
     if TEST_HOST.search(site):  # test address: keep every page out of search results until the real domain is in use
         for p in out.rglob("*.html"):
             t = p.read_text()

@@ -51,12 +51,15 @@ Events have **no venue field**. Every event is at the default venue in `data/ven
 
 ## Images
 - **Event posters** live in `assets/uploads/` (the admin page shrinks and saves them there; email imports do the same). An event without one shows `assets/event-fallback.svg`, the admin list tags it "No poster", and `tools/check_events.py` prints a note.
+- **Small copies are automatic.** On every publish, `tools/build.py` makes WebP copies (160 to 1800 px wide) of every picture in `assets/uploads/`, `assets/ig/` and `assets/wp/`, however it arrived, and each screen downloads only the size it needs. The originals stay as they are and are the fallback. Nothing to do by hand. In `assets/site.js`, draw pictures with `picSet`, `fill` or `cover` rather than a bare `src` or a CSS background, so they get the small copies.
 - **Pictures still on the old WordPress site** (header logo, home page photos, gallery, organizer logos, older posters): before WordPress is switched off, run Actions → **Copy images from WordPress** once. It downloads each one into `assets/wp/`, rewrites the addresses in the pages and data files, and republishes. It lists anything it could not copy and can be run again. `python3 tools/import_wp_images.py --dry-run` shows the list.
 
 ## Look and motion
 The layout and movement follow the original WordPress site: white header over the home photo, dropdown menus, the event slider (moves every 6 seconds; pauses under the mouse), hill-shaped section edges, logos that fade in, gallery tiles that swing up, and the slide-in phone menu. It is all in `assets/site.js` and `assets/style.css`, with no libraries. Visitors whose device asks for reduced motion see none of it. The film's YouTube id and the PayPal account are at the top of `assets/site.js`.
 
 The events lists show 10 at a time and the Onyx Downtown and National Theatre Live posters 6 at a time, with a **Load More** button. Change the numbers at `LIST_STEP` and `POSTER_STEP` in `assets/site.js`.
+
+The typefaces (Oswald and Arvo) are served from `assets/fonts/`, so pages don't wait on Google Fonts.
 
 ## Instagram feed
 The home page grid reads `data/instagram.json`. A GitHub Action (`.github/workflows/instagram.yml`) refreshes it every night and saves the images into `assets/ig/`, so nothing loads from Instagram itself.
