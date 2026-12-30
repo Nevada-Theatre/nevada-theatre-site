@@ -949,6 +949,102 @@
           "time": "19:00"
         }
       ]
+    },
+    {
+      "id": "onyx-once-upon-a-time-in-harlem-2027",
+      "title": "Once Upon a Time in Harlem",
+      "presenter": "The Onyx Downtown presents",
+      "series": "onyx-downtown",
+      "categories": [
+        "Film"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/once-upon-a-time-in-harlem-2027.jpg",
+      "summary": "One night only: a documentary built around a 1972 gathering of the Harlem Renaissance's living legends.",
+      "description": [
+        "In 1972, filmmaker William Greaves brought together surviving figures of the Harlem Renaissance for a four-hour party, and filmed them as they reminisced, argued and laughed. Many had not seen each other in fifty years.",
+        "The newly restored 16mm footage has now been completed as a film directed by his son, David Greaves.",
+        "Rated PG-13. 1 hr 40 min."
+      ],
+      "tickets": "https://www.theonyxtheatre.com/movies/1000037451-once-upon-a-time-in-harlem/",
+      "price": "$10",
+      "organizer": {
+        "name": "Onyx Downtown",
+        "phone": "(530) 265-8262",
+        "email": "info@theonyxtheatre.com",
+        "website": "https://theonyxtheatre.com/",
+        "logo": "assets/wp/2022/06/mec-thumb-83-83-event-organizer-onyx-downtown-thumbnail.jpg"
+      },
+      "performances": [
+        {
+          "date": "2027-03-07",
+          "time": "19:00"
+        }
+      ]
+    },
+    {
+      "id": "onyx-the-devils-2027",
+      "title": "Ken Russell's The Devils",
+      "presenter": "The Onyx Downtown presents",
+      "series": "onyx-downtown",
+      "categories": [
+        "Film"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/the-devils-2027.jpg",
+      "summary": "Ken Russell's uncut vision in a new 4K restoration, starring Vanessa Redgrave and Oliver Reed.",
+      "description": [
+        "Long kept out of circulation because of its controversial nature, Ken Russell's film about obsession and corruption returns uncut in a new 4K restoration.",
+        "Starring Vanessa Redgrave, Oliver Reed and Dudley Sutton.",
+        "Rated NC-17. No one 17 and under admitted."
+      ],
+      "tickets": "https://www.theonyxtheatre.com/movies/1000045370-ken-russells-the-devils/",
+      "price": "$10",
+      "organizer": {
+        "name": "Onyx Downtown",
+        "phone": "(530) 265-8262",
+        "email": "info@theonyxtheatre.com",
+        "website": "https://theonyxtheatre.com/",
+        "logo": "assets/wp/2022/06/mec-thumb-83-83-event-organizer-onyx-downtown-thumbnail.jpg"
+      },
+      "performances": [
+        {
+          "date": "2027-03-21",
+          "time": "19:00"
+        }
+      ]
+    },
+    {
+      "id": "onyx-life-of-brian-2027",
+      "title": "Monty Python's Life of Brian",
+      "presenter": "The Onyx Downtown presents",
+      "series": "onyx-downtown",
+      "categories": [
+        "Film"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/life-of-brian-2027.jpg",
+      "summary": "Monty Python's 1979 biblical-epic spoof, on Easter Sunday.",
+      "description": [
+        "Born in a stable in ancient Jerusalem, Brian (Graham Chapman) is an ordinary Judean who gets caught up in a plot against the Romans and is mistaken for the Messiah.",
+        "Directed by Terry Jones, with Terry Gilliam and John Cleese.",
+        "Rated R. 1 hr 33 min."
+      ],
+      "tickets": "https://www.theonyxtheatre.com/movies/249-monty-pythons-life-of-brian-1979/",
+      "price": "$10",
+      "organizer": {
+        "name": "Onyx Downtown",
+        "phone": "(530) 265-8262",
+        "email": "info@theonyxtheatre.com",
+        "website": "https://theonyxtheatre.com/",
+        "logo": "assets/wp/2022/06/mec-thumb-83-83-event-organizer-onyx-downtown-thumbnail.jpg"
+      },
+      "performances": [
+        {
+          "date": "2027-03-28",
+          "time": "19:00"
+        }
+      ]
     }
   ]
 }
