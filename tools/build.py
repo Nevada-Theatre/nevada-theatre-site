@@ -12,8 +12,10 @@ From data/events.json it makes, with no extra input:
 
 Usage: python3 tools/build.py --out _site --url https://nevadatheatre.com
 """
-import argparse, datetime, html, json, pathlib, re, shutil
+import argparse, datetime, hashlib, html, json, pathlib, re, shutil
 from zoneinfo import ZoneInfo
+try: from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+except ImportError: Image = None  # shows then share their plain poster
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TZ = ZoneInfo("America/Los_Angeles")
@@ -80,7 +82,26 @@ def schema_type(e):
     if "comedy" in cats: return "ComedyEvent"
     return "Event"
 
-def event_schema(e, perfs, url, site):
+def share_card(e, out):
+    """A 1200x630 link-preview picture: the whole poster over a dark, blurred copy of itself, so no app crops it. Returns its path, or None."""
+    src = ROOT / (e.get("image") or "")
+    if not e.get("image") or Image is None or not src.is_file() or src.suffix.lower() == ".svg": return None
+    try:
+        poster = ImageOps.exif_transpose(Image.open(src)).convert("RGBA")
+        poster = Image.alpha_composite(Image.new("RGBA", poster.size, "black"), poster).convert("RGB")
+        card = ImageOps.fit(poster, (300, 158)).filter(ImageFilter.GaussianBlur(9)).resize((1200, 630), Image.BICUBIC)
+        card = ImageEnhance.Brightness(card).enhance(.45)
+        front = ImageOps.contain(poster, (1200, 630), Image.LANCZOS)
+        card.paste(front, ((1200 - front.width) // 2, (630 - front.height) // 2))
+    except (OSError, ValueError, Image.DecompressionBombError) as err:
+        print(f"NOTE: no share image for {e['id']}: {err}")
+        return None
+    path = f"assets/share/{e['id']}-{hashlib.sha1(src.read_bytes()).hexdigest()[:8]}.jpg"  # a new poster gets a new address, so apps don't show the old one
+    (out / path).parent.mkdir(parents=True, exist_ok=True)
+    card.save(out / path, quality=82, optimize=True, progressive=True)
+    return path
+
+def event_schema(e, perfs, url, site, card):
     today = datetime.datetime.now(TZ).date()
     desc = " ".join(paragraphs(e))[:500]
     out = []
@@ -89,12 +110,12 @@ def event_schema(e, perfs, url, site):
                 "eventStatus": "https://schema.org/EventScheduled",
                 "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
                 "location": place(e["venue"]) if (e.get("venue") or {}).get("name") else VENUE, "url": url, "description": desc,
-                "image": [absolute(e["image"], site)] if e.get("image") else [absolute(DEFAULT_IMAGE, site)]}
+                "image": [absolute(x, site) for x in (card, e["image"]) if x] if e.get("image") else [absolute(DEFAULT_IMAGE, site)]}
         org = e.get("organizer") or {}
         if org.get("name"):
             item["organizer"] = {"@type": "Organization", "name": org["name"], **({"url": org["website"]} if org.get("website") else {})}
         if item["@type"] == "ScreeningEvent":
-            item["workPresented"] = {"@type": "Movie", "name": e["title"], "image": item["image"][0]}
+            item["workPresented"] = {"@type": "Movie", "name": e["title"], "image": item["image"][-1]}
         free = bool(re.match(r"\s*free\b", e.get("price") or "", re.I))
         if free: item["isAccessibleForFree"] = True
         if (e.get("tickets") or free) and when(p).date() >= today:  # nothing is on sale for a date that has passed
@@ -108,12 +129,13 @@ def event_schema(e, perfs, url, site):
     out.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i, "name": n, "item": u} for i, (n, u) in enumerate(crumbs, 1)]})
     return {"@context": "https://schema.org", "@graph": out}
 
-def head_tags(title, desc, url, image, extra=""):
+def head_tags(title, desc, url, image, extra="", alt="The Nevada Theatre building in Nevada City, California", sized=True):
     return (f'<title>{esc(title)}</title>\n<meta name="description" content="{esc(desc)}">\n' + (f'<link rel="canonical" href="{esc(url)}">\n' if url else "") +
-            '<link rel="icon" href="favicon.ico" sizes="48x48">\n<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">\n<link rel="apple-touch-icon" href="assets/icon-192.png">\n'
+            '<link rel="icon" href="favicon.ico" sizes="48x48">\n<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">\n<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">\n<link rel="manifest" href="site.webmanifest">\n<meta name="theme-color" content="#492332">\n'
             f'<meta property="og:site_name" content="{NAME}">\n<meta property="og:type" content="website">\n<meta property="og:title" content="{esc(title)}">\n'
-            f'<meta property="og:description" content="{esc(desc)}">\n' + (f'<meta property="og:url" content="{esc(url)}">\n' if url else "") + f'<meta property="og:image" content="{esc(image)}">\n'
-            f'<meta name="twitter:card" content="summary_large_image">\n{extra}')
+            f'<meta property="og:description" content="{esc(desc)}">\n' + (f'<meta property="og:url" content="{esc(url)}">\n' if url else "") + f'<meta property="og:image" content="{esc(image)}">\n<meta property="og:image:alt" content="{esc(alt)}">\n' +
+            ('<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' if sized else "") +
+            f'<meta property="og:locale" content="en_US">\n<meta name="twitter:card" content="summary_large_image">\n{extra}')
 
 def ld(obj):
     return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
@@ -124,7 +146,7 @@ def set_head(page, tags):
     page = re.sub(r'<meta (?:name="description"|property="og:[^"]+")[^>]*>\s*', "", page)
     return page.replace("</head>", tags + "</head>", 1)
 
-def event_page(template, e, site):
+def event_page(template, e, site, card=None):
     perfs = sorted(e.get("performances") or [], key=lambda p: (p["date"], p.get("time", "")))
     url = f"{site}/events/{e['id']}/"
     v = venue_of(e)
@@ -132,7 +154,8 @@ def event_page(template, e, site):
     run = run_text(e, perfs)
     desc = (f"{run} at {'the ' if v is DEFAULT_VENUE else ''}{v['name']}. " if run else "") + (e.get("summary") or " ".join(paragraphs(e)))
     desc = desc if len(desc) <= 160 else desc[:157].rsplit(" ", 1)[0] + "…"
-    image = absolute(e["image"], site) if e.get("image") else absolute(DEFAULT_IMAGE, site)
+    image = absolute(card or e.get("image") or DEFAULT_IMAGE, site)
+    share = {"alt": f"{e['title']} poster", "sized": bool(card)} if e.get("image") else {}
     org = e.get("organizer") or {}
     rows = "".join(f'<li><span>{nice(when(p))[0]}{"<br><small class=muted>" + esc(p["note"]) + "</small>" if p.get("note") else ""}</span><b>{nice(when(p))[1]}</b></li>' for p in perfs)
     body = (f'<div><img src="{esc(e.get("image") or FALLBACK_IMAGE)}" alt="{esc(e["title"] + " poster" if e.get("image") else NAME)}" style="margin-bottom:24px;width:100%">'
@@ -143,7 +166,7 @@ def event_page(template, e, site):
             f'<div class="box"><h4>Location</h4><p style="margin:0;font-size:.85rem">{esc(venue_of(e)["name"])}<br>{esc(venue_line(venue_of(e)))}</p></div>' +
             (f'<div class="box"><h4>Organizer</h4><p style="margin:0;font-size:.85rem"><b>{esc(org["name"])}</b></p></div>' if org.get("name") else "") + "</aside>")
     page = template.replace('<meta name="robots" content="noindex">\n', "")
-    page = set_head(page, head_tags(title, desc, url, image, ld(event_schema(e, perfs, url, site))))
+    page = set_head(page, head_tags(title, desc, url, image, ld(event_schema(e, perfs, url, site, card)), **share))
     page = page.replace("<head>", '<head><base href="../../">', 1)
     page = page.replace('<body data-page="event">', f'<body data-page="event" data-event-id="{esc(e["id"])}">', 1)
     page = page.replace('<span id="ev-crumb"></span>', f'<span id="ev-crumb">{esc(e["title"])}</span>')
@@ -174,7 +197,7 @@ def main():
     shutil.copy2(ROOT / "event.html", out / "event.html")
     for e in events:
         d = out / "events" / e["id"]; d.mkdir(parents=True)
-        (d / "index.html").write_text(event_page(template, e, site))
+        (d / "index.html").write_text(event_page(template, e, site, share_card(e, out)))
     js = out / "assets" / "site.js"
     src = js.read_text(); assert "const PRETTY_EVENT_URLS = false;" in src
     js.write_text(src.replace("const PRETTY_EVENT_URLS = false;", "const PRETTY_EVENT_URLS = true;", 1))

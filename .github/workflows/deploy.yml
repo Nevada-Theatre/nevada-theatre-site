@@ -25,6 +25,8 @@ jobs:
         uses: actions/configure-pages@v6
       - name: Check the events file
         run: python3 tools/check_events.py
+      - name: Get the picture tool used for share images
+        run: python3 -m pip install --quiet --break-system-packages pillow || echo "::warning::Pillow did not install; shows will share their plain poster"
       - name: Build pages, event data for Google, sitemap
         run: python3 tools/build.py --out _site --url "${{ steps.pages.outputs.base_url }}"
       - uses: actions/upload-pages-artifact@v5
