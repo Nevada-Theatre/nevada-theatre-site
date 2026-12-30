@@ -80,6 +80,9 @@ If the token ever lapses, the workflow opens an issue in this repo; repeat steps
 - Uploaded pictures are resized in the browser and saved to `assets/uploads/`.
 - `admin/?demo` is a practice mode that saves nothing.
 
+### Hiding a show
+**Hide** next to an event on the admin page takes it off the website without deleting it; **Show** puts it back. It sets `"hidden": true` on the event in `data/events.json`. The build then leaves it out everywhere: listings, its own page, the sitemap, the Google event details and the published data file. The repository itself is public, so a hidden show is off the website but not secret.
+
 ## Visitor stats
 Page views are counted by [GoatCounter](https://www.goatcounter.com), which is free for a site this size and uses no cookies. The account belongs to the theatre. To switch it on, put the account name in `stats` at the top of `assets/site.js` (`nevadatheatre` for `nevadatheatre.goatcounter.com`); empty means off. The numbers are at `https://<account name>.goatcounter.com`. The admin page is not counted.
 

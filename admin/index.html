@@ -34,6 +34,7 @@ button.link{background:none;border:0;text-decoration:underline;padding:0}
 .ev b{font-family:Oswald,sans-serif;text-transform:uppercase;font-size:1.05rem}
 .ev .when{font-size:.8rem;color:#666}
 .nopic{display:inline-block;background:#fff3cd;color:#7a5600;border:1px solid #e6cf8a;border-radius:3px;font-size:.7rem;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.ev-btns{display:flex;gap:8px;flex-shrink:0}.ev.off b{opacity:.5}
 .warn{background:#fff3cd;color:#5c4200;border:1px solid #e6cf8a;border-radius:4px;padding:10px 12px;font-size:.85rem}
 .perf{display:grid;grid-template-columns:150px 120px 1fr auto;gap:8px;margin-bottom:8px;align-items:center}
 @media(max-width:600px){.perf{grid-template-columns:1fr 1fr}}
@@ -210,13 +211,24 @@ const nice = p => d(p.date, p.time).toLocaleString("en-US", { weekday: "short", 
 function whenText(e) { const ps = [...(e.performances || [])].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)); if (!ps.length) return "No dates yet"; return ps.length === 1 ? nice(ps[0]) : `${ps.length} performances, ${nice(ps[0])} to ${nice(ps[ps.length - 1])}`; }
 const lastDate = e => (e.performances || []).map(p => p.date).sort().pop() || "";
 function drawList() {
-  const row = e => `<div class="ev"><div><b>${esc(e.title)}</b>${e.image ? "" : `<span class="nopic">No poster</span>`}${e.presenter ? ` <span class="when">· ${esc(e.presenter)}</span>` : ""}<div class="when">${esc(whenText(e))}</div></div><button class="btn sec small" data-edit="${esc(e.id)}">Edit</button></div>`;
+  const row = e => `<div class="ev${e.hidden ? " off" : ""}"><div><b>${esc(e.title)}</b>${e.image ? "" : `<span class="nopic">No poster</span>`}${e.hidden ? `<span class="nopic">Hidden from website</span>` : ""}${e.presenter ? ` <span class="when">· ${esc(e.presenter)}</span>` : ""}<div class="when">${esc(whenText(e))}</div></div><div class="ev-btns"><button class="btn sec small" data-hide="${esc(e.id)}" aria-label="${e.hidden ? "Show" : "Hide"} ${esc(e.title)}">${e.hidden ? "Show" : "Hide"}</button><button class="btn sec small" data-edit="${esc(e.id)}">Edit</button></div></div>`;
   const up = S.events.filter(e => lastDate(e) >= today() || !lastDate(e)).sort((a, b) => lastDate(a).localeCompare(lastDate(b)));
   const past = S.events.filter(e => lastDate(e) && lastDate(e) < today()).sort((a, b) => lastDate(b).localeCompare(lastDate(a)));
   $("ev-up").innerHTML = up.map(row).join("") || `<p class="hint">No upcoming events. Click “Add an event”.</p>`;
   $("ev-past").innerHTML = past.map(row).join(""); $("past-n").textContent = past.length;
 }
 $("ev-list").addEventListener("click", ev => { const id = ev.target.dataset.edit; if (id) openForm(S.events.find(e => e.id === id)); });
+// Hide keeps the event and all its details here, but takes it off the website (tools/build.py leaves it out) until Show is pressed.
+$("ev-list").addEventListener("click", async ev => {
+  const btn = ev.target, id = btn.dataset.hide, e = id && S.events.find(x => x.id === id); if (!e) return;
+  const hide = !e.hidden; busy(btn, true);
+  try {
+    const mark = x => { if (hide) x.hidden = true; else delete x.hidden; };
+    const data = await changeJson("data/events.json", `${hide ? "Hide" : "Show"} event: ${e.title}`, data => { const x = data.events.find(x => x.id === id); if (!x) throw new Error("That event is no longer in the list. Reload this page."); mark(x); });
+    if (S.demo) mark(e); else S.events = data.events;
+    drawList(); say(S.demo ? "Practice mode: looks good, but nothing was saved." : hide ? "Hidden. It leaves the website in a minute or two." : "Showing again. It is back on the website in a minute or two.");
+  } catch (err) { busy(btn, false); say(err.message, true); }
+});
 $("add-ev").onclick = () => openForm(null);
 
 function perfRow(p = {}) {

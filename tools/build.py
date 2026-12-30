@@ -188,7 +188,9 @@ def main():
         if item.name in SKIP or item.resolve() == out: continue
         (shutil.copytree if item.is_dir() else shutil.copy2)(item, out / item.name)
 
-    events = json.loads((ROOT / "data" / "events.json").read_text())["events"]
+    data = json.loads((ROOT / "data" / "events.json").read_text())
+    events = [e for e in data["events"] if not e.get("hidden")]  # "Hide" on the admin page: no page, no listing, not in the published data
+    (out / "data" / "events.json").write_text(json.dumps({**data, "events": events}, ensure_ascii=False, indent=2) + "\n")
     today = datetime.datetime.now(TZ).date()
     upcoming = lambda e: any(when(p).date() >= today for p in e.get("performances") or [])
 

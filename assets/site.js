@@ -155,7 +155,7 @@ async function loadEvents() {
   if (!_events) {
     const [r, v] = await Promise.all([fetch("data/events.json", { cache: "no-cache" }), fetch("data/venue.json", { cache: "no-cache" }).catch(() => null)]);
     if (v && v.ok) VENUE = await v.json();
-    _events = (await r.json()).events.map(e => ({
+    _events = (await r.json()).events.filter(e => !e.hidden).map(e => ({
       ...e,
       performances: (e.performances || []).map(p => ({ ...p, at: toDate(p.date, p.time) })).sort((a, b) => a.at - b.at)
     }));
