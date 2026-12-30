@@ -346,3 +346,13 @@ footer .county img{max-width:180px;margin-bottom:10px}
 :focus-visible{outline:3px solid #1f86cc;outline-offset:2px}
 /* visitors who ask their device for less motion get none of the movement */
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.film{background-attachment:scroll}}
+
+/* easier-to-read text: every grey and blue that was too pale against its background, one step darker */
+:root{--muted:#6b6b6b}
+.meta,.empty,.cal-nav button{color:#6b6b6b}
+.ucard .dline span{color:#6b6b6b!important}
+.ucard .dline b{color:#1a78bd}
+.ucard .btn.small,.ucard .btn.small:hover{color:#0076aa}
+.elist .btn.small{color:#6b6b6b}
+.cal .d{color:#6f6f6f}.cal .d.out:not(.today){color:#737373}
+.perf li.past{color:#6f6f6f}.tag{color:#6b6b6b}
