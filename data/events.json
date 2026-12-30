@@ -281,6 +281,38 @@
       "source": "Email from KVMR, Nov 18 2026: \"KVMR's Holiday Hoedown Dec 8\""
     },
     {
+      "id": "onyx-the-great-silence-2027",
+      "title": "The Great Silence",
+      "presenter": "The Onyx Downtown presents",
+      "series": "onyx-downtown",
+      "categories": [
+        "Film"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/great-silence-2027.jpg",
+      "summary": "Sergio Corbucci's bleak, snowbound 1968 Western, with a score by Ennio Morricone.",
+      "description": [
+        "On a snow-swept frontier, bounty hunters led by the vicious Loco (Klaus Kinski) prey on outlaws who have taken to the hills. Only a mute gunslinger named Silence (Jean-Louis Trintignant) stands in their way.",
+        "Part of the Onyx Downtown's foursome of frigid Westerns, Sunday nights in January.",
+        "1 hr 46 min. In Italian with English subtitles."
+      ],
+      "tickets": "https://www.theonyxtheatre.com/movies/6319-the-great-silence-il-grande-silenzio-1968/",
+      "price": "$10",
+      "organizer": {
+        "name": "Onyx Downtown",
+        "phone": "(530) 265-8262",
+        "email": "info@theonyxtheatre.com",
+        "website": "https://theonyxtheatre.com/",
+        "logo": "assets/wp/2022/06/mec-thumb-83-83-event-organizer-onyx-downtown-thumbnail.jpg"
+      },
+      "performances": [
+        {
+          "date": "2027-01-03",
+          "time": "19:00"
+        }
+      ]
+    },
+    {
       "id": "supernova-circus-ritual-2027",
       "title": "Ritual",
       "presenter": "Super Nova Circus presents",
@@ -323,6 +355,600 @@
         }
       ],
       "source": "Email from Nevada Theatre (Chase), Dec 14 2026: \"Event for Website\""
+    },
+    {
+      "id": "onyx-mccabe-and-mrs-miller-2027",
+      "title": "McCabe & Mrs. Miller",
+      "presenter": "The Onyx Downtown presents",
+      "series": "onyx-downtown",
+      "categories": [
+        "Film"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/mccabe-mrs-miller-2027.jpg",
+      "summary": "Robert Altman's dreamlike Western, starring Warren Beatty and Julie Christie.",
+      "description": [
+        "Two newcomers to a raw Pacific Northwest mining town go into business together, until a powerful mining company takes an interest. Photographed by Vilmos Zsigmond, with songs by Leonard Cohen.",
+        "Part of the Onyx Downtown's foursome of frigid Westerns, Sunday nights in January.",
+        "Rated R. 2 hr."
+      ],
+      "tickets": "https://www.theonyxtheatre.com/movies/1345-mccabe-and-mrs-miller/",
+      "price": "$10",
+      "organizer": {
+        "name": "Onyx Downtown",
+        "phone": "(530) 265-8262",
+        "email": "info@theonyxtheatre.com",
+        "website": "https://theonyxtheatre.com/",
+        "logo": "assets/wp/2022/06/mec-thumb-83-83-event-organizer-onyx-downtown-thumbnail.jpg"
+      },
+      "performances": [
+        {
+          "date": "2027-01-10",
+          "time": "19:00"
+        }
+      ]
+    },
+    {
+      "id": "red-2027",
+      "title": "Red",
+      "presenter": "Sierra Theatre Company presents",
+      "series": "nevada-theatre",
+      "categories": [
+        "Theatre",
+        "Performance",
+        "Live"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/red-2027.jpg",
+      "summary": "A staged reading of John Logan's Tony Award-winning play about the painter Mark Rothko.",
+      "description": [
+        "The next staged reading in Sierra Theatre Company's Theater by the Book series is Red by John Logan, directed by Tea Wade.",
+        "In this two-hander, artist Mark Rothko and his assistant struggle to create what Rothko believes will be his life's crowning work. Red won the 2010 Tony Award for Best Play."
+      ],
+      "tickets": "https://www.ambrosia.events/sierra-theatre-company/events/tbtb-red",
+      "price": "",
+      "organizer": {
+        "name": "Sierra Theatre Company",
+        "phone": "530-206-3263",
+        "email": "info@sierratheatrecompany.org",
+        "website": "https://www.sierratheatrecompany.org/",
+        "logo": "assets/wp/2025/09/mec-thumb-83-83-STC.png"
+      },
+      "performances": [
+        {
+          "date": "2027-01-13",
+          "time": "19:00",
+          "note": "Doors 6:30pm"
+        }
+      ]
+    },
+    {
+      "id": "onyx-ravenous-2027",
+      "title": "Ravenous",
+      "presenter": "The Onyx Downtown presents",
+      "series": "onyx-downtown",
+      "categories": [
+        "Film"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/ravenous-2027.jpg",
+      "summary": "Antonia Bird's cult frontier horror, set in the Sierra Nevada wilderness.",
+      "description": [
+        "The soldiers of an isolated military outpost fight for survival against cannibals, the brutal wilderness and their own murderous instincts. Starring Guy Pearce and Robert Carlyle.",
+        "Part of the Onyx Downtown's foursome of frigid Westerns, Sunday nights in January.",
+        "Rated R. 1 hr 41 min."
+      ],
+      "tickets": "https://www.theonyxtheatre.com/movies/20116-ravenous/",
+      "price": "$10",
+      "organizer": {
+        "name": "Onyx Downtown",
+        "phone": "(530) 265-8262",
+        "email": "info@theonyxtheatre.com",
+        "website": "https://theonyxtheatre.com/",
+        "logo": "assets/wp/2022/06/mec-thumb-83-83-event-organizer-onyx-downtown-thumbnail.jpg"
+      },
+      "performances": [
+        {
+          "date": "2027-01-17",
+          "time": "19:00"
+        }
+      ]
+    },
+    {
+      "id": "mlk-day-celebration-2027",
+      "title": "Martin Luther King Day Celebration",
+      "presenter": "Paul Emery presents",
+      "series": "nevada-theatre",
+      "categories": [
+        "Music",
+        "Community",
+        "Live"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/mlk-day-2027.jpg",
+      "summary": "A free noon gospel concert with the MLK Community Choir.",
+      "description": [
+        "The MLK Community Choir, led by Stan Thomas-Rose, celebrates Martin Luther King Jr.'s legacy with a free gospel concert at noon. It carries on a tradition that began in 1982, bringing together the Bethel AME Choir and local singers.",
+        "The program includes speakers and poetry, with singalongs, hymns, spirituals and gospel songs.",
+        "Admission is free. Donations at the door help pay for the concert."
+      ],
+      "tickets": "",
+      "price": "Free, donations welcome at the door",
+      "organizer": {
+        "name": "Paul Emery Music",
+        "phone": "(530) 205-0972",
+        "email": "paulemerymusic@yahoo.com",
+        "website": "https://paulemerymusic.com/",
+        "logo": "assets/wp/2019/12/mec-thumb-83-83-event-organizer-paul-emery-presents-thumbnail.jpg"
+      },
+      "performances": [
+        {
+          "date": "2027-01-18",
+          "time": "12:00"
+        }
+      ]
+    },
+    {
+      "id": "caltucky-2027",
+      "title": "Welcome to Caltucky: A Night of Bluegrass",
+      "presenter": "Paul Emery presents",
+      "series": "nevada-theatre",
+      "categories": [
+        "Music",
+        "Live"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/caltucky-2027.jpg",
+      "summary": "High-energy progressive bluegrass from Northern California.",
+      "description": [
+        "Caltucky is a progressive bluegrass band from the foothills of Northern California, blending traditional string music with the improvisational freedom of jam and Americana.",
+        "The band is Marty Varner (guitar, mandolin, vocals), Kyle Kunert (banjo, vocals), Elijah McCullough (fiddle) and Tyler Miles (bass). Their album Welcome to Caltucky came out in October 2026."
+      ],
+      "tickets": "https://www.onthestage.tickets/show/paul-emery-music/6b1c7564aa8e098b2b63937b/tickets",
+      "price": "$20 general admission / $30 reserved seating",
+      "organizer": {
+        "name": "Paul Emery Music",
+        "phone": "(530) 205-0972",
+        "email": "paulemerymusic@yahoo.com",
+        "website": "https://paulemerymusic.com/",
+        "logo": "assets/wp/2019/12/mec-thumb-83-83-event-organizer-paul-emery-presents-thumbnail.jpg"
+      },
+      "performances": [
+        {
+          "date": "2027-01-22",
+          "time": "19:30"
+        }
+      ]
+    },
+    {
+      "id": "happy-birthday-janis-2027",
+      "title": "Happy Birthday Janis Joplin",
+      "presenter": "LeGacy Presents",
+      "series": "nevada-theatre",
+      "categories": [
+        "Music",
+        "Performance",
+        "Live"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/happy-birthday-janis-2027.jpg",
+      "summary": "LeGacy Presents returns with a weekend celebrating the music and spirit of Janis Joplin.",
+      "description": [
+        "Happy Birthday Janis returns to the Nevada Theatre for two performances celebrating the music, spirit and voice of Janis Joplin. The show is produced and directed by Sue LeGate-Halford, co-founder of LeGacy Presents, and first played in 2014.",
+        "Sue dedicates this year's show to her late husband, Dave Halford, the frontman of Dave and the Cool Beans. The band includes Paul Turner on lead guitar and Steve Sheppard on bass and vocals."
+      ],
+      "tickets": "https://www.onthestage.tickets/show/paul-emery-music/6b1c7ab4aa8e098b2b6508d0/tickets",
+      "price": "$20 general admission / $30 reserved seating",
+      "organizer": {
+        "name": "LeGacy Presents",
+        "phone": "(530) 268-5419",
+        "email": "info@legacypresents.com",
+        "website": "http://www.legacypresents.com/index.html",
+        "logo": "assets/wp/2019/12/mec-thumb-83-83-event-organizer-legacy-thumbnail.jpg"
+      },
+      "performances": [
+        {
+          "date": "2027-01-23",
+          "time": "19:30"
+        },
+        {
+          "date": "2027-01-24",
+          "time": "14:00",
+          "note": "Matinee"
+        }
+      ]
+    },
+    {
+      "id": "onyx-the-hateful-eight-2027",
+      "title": "The Hateful Eight",
+      "presenter": "The Onyx Downtown presents",
+      "series": "onyx-downtown",
+      "categories": [
+        "Film"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/hateful-eight-2027.jpg",
+      "summary": "Quentin Tarantino's snowbound Western, starring Samuel L. Jackson and Kurt Russell.",
+      "description": [
+        "Bounty hunter John Ruth and his captive, Daisy Domergue, take shelter from a blizzard at a remote outpost, where a group of strangers is already waiting. With Jennifer Jason Leigh and Walton Goggins.",
+        "Part of the Onyx Downtown's foursome of frigid Westerns, Sunday nights in January.",
+        "Rated R. 2 hr 48 min (theatrical version)."
+      ],
+      "tickets": "https://www.theonyxtheatre.com/movies/225571-the-hateful-eight/",
+      "price": "$10",
+      "organizer": {
+        "name": "Onyx Downtown",
+        "phone": "(530) 265-8262",
+        "email": "info@theonyxtheatre.com",
+        "website": "https://theonyxtheatre.com/",
+        "logo": "assets/wp/2022/06/mec-thumb-83-83-event-organizer-onyx-downtown-thumbnail.jpg"
+      },
+      "performances": [
+        {
+          "date": "2027-01-24",
+          "time": "19:00"
+        }
+      ]
+    },
+    {
+      "id": "dance-because-2027",
+      "title": "Dance Because",
+      "presenter": "Paul Emery presents",
+      "series": "nevada-theatre",
+      "categories": [
+        "Dance",
+        "Performance",
+        "Live"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/dance-because-2027.jpg",
+      "summary": "A brand new show from 18 local choreographers.",
+      "description": [
+        "Dance Because returns to the Nevada Theatre for a second year with a brand new showcase of local choreographers and dancers.",
+        "Choreographers: Amelia Arellanes, Nuria Armenta, Linda Bair, Rebecca Bone, Kirstin Brown, Elizabeth Castaneda, Keriann Egeland, Dorinda Holler, Azriel LaMarca, Juliet Lin, Amari Lucia, Marni Marshall, Misty Moon, Delana Motter, Nevada County Dance Co-op, Erin Reynolds, Leslie Schickel and Trina Spiller."
+      ],
+      "tickets": "https://www.onthestage.tickets/show/paul-emery-music/6b1c7cafaa8e098b2b657ec4/tickets",
+      "price": "$20 general admission / $30 reserved seating",
+      "organizer": {
+        "name": "Paul Emery Music",
+        "phone": "(530) 205-0972",
+        "email": "paulemerymusic@yahoo.com",
+        "website": "https://paulemerymusic.com/",
+        "logo": "assets/wp/2019/12/mec-thumb-83-83-event-organizer-paul-emery-presents-thumbnail.jpg"
+      },
+      "performances": [
+        {
+          "date": "2027-01-29",
+          "time": "19:30"
+        },
+        {
+          "date": "2027-01-30",
+          "time": "19:30"
+        },
+        {
+          "date": "2027-01-31",
+          "time": "14:00",
+          "note": "Matinee"
+        }
+      ]
+    },
+    {
+      "id": "onyx-waynes-world-2027",
+      "title": "Wayne's World",
+      "presenter": "The Onyx Downtown presents",
+      "series": "onyx-downtown",
+      "categories": [
+        "Film"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/waynes-world-2027.jpg",
+      "summary": "Mike Myers and Dana Carvey bring their basement TV show to the big screen.",
+      "description": [
+        "Wayne and Garth broadcast a public access show from Wayne's basement, until a sleazy network executive (Rob Lowe) sets his sights on the show and on Wayne's girlfriend, rock singer Cassandra (Tia Carrere).",
+        "Part of the Onyx Downtown's Soundtracks & Sweethearts series.",
+        "Rated PG-13. 1 hr 32 min."
+      ],
+      "tickets": "https://www.theonyxtheatre.com/movies/7028-waynes-world/",
+      "price": "$10",
+      "organizer": {
+        "name": "Onyx Downtown",
+        "phone": "(530) 265-8262",
+        "email": "info@theonyxtheatre.com",
+        "website": "https://theonyxtheatre.com/",
+        "logo": "assets/wp/2022/06/mec-thumb-83-83-event-organizer-onyx-downtown-thumbnail.jpg"
+      },
+      "performances": [
+        {
+          "date": "2027-01-31",
+          "time": "19:00"
+        }
+      ]
+    },
+    {
+      "id": "songs-of-bob-dylan-2027",
+      "title": "I Shall Be Released: Songs of Bob Dylan",
+      "presenter": "Paul Emery presents",
+      "series": "nevada-theatre",
+      "categories": [
+        "Music",
+        "Live"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/songs-of-bob-dylan-2027.jpg",
+      "summary": "The Jonny Mojo Band and some of the region's best players perform the songs of Bob Dylan.",
+      "description": [
+        "The Jonny Mojo Band accompanies some of the region's best players in an evening of Bob Dylan's songs.",
+        "Featured vocalists are Kellie Garmire, Stephen Ortiz, Paul Emery, Beth Moore, Jonny Mojo, Rita Hosking and Joe Craven, with special guests Sean Feder, Jason Wilkins and Andy Lentz."
+      ],
+      "tickets": "https://www.onthestage.tickets/show/paul-emery-music/6b1c7d92417ca65757dacf15/tickets",
+      "price": "$25 general admission / $35 reserved seating",
+      "organizer": {
+        "name": "Paul Emery Music",
+        "phone": "(530) 205-0972",
+        "email": "paulemerymusic@yahoo.com",
+        "website": "https://paulemerymusic.com/",
+        "logo": "assets/wp/2019/12/mec-thumb-83-83-event-organizer-paul-emery-presents-thumbnail.jpg"
+      },
+      "performances": [
+        {
+          "date": "2027-02-05",
+          "time": "19:30"
+        },
+        {
+          "date": "2027-02-06",
+          "time": "19:30"
+        }
+      ]
+    },
+    {
+      "id": "onyx-something-wild-2027",
+      "title": "Something Wild",
+      "presenter": "The Onyx Downtown presents",
+      "series": "onyx-downtown",
+      "categories": [
+        "Film"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/something-wild-2027.jpg",
+      "summary": "Jonathan Demme's offbeat comic thriller, with Jeff Daniels, Melanie Griffith and Ray Liotta.",
+      "description": [
+        "A straitlaced businessman accepts a ride from a free-spirited stranger, and it turns into an unpredictable road trip that shows them both who they really are.",
+        "Part of the Onyx Downtown's Soundtracks & Sweethearts series.",
+        "Rated R. 1 hr 53 min."
+      ],
+      "tickets": "https://www.theonyxtheatre.com/movies/31672-something-wild/",
+      "price": "$10",
+      "organizer": {
+        "name": "Onyx Downtown",
+        "phone": "(530) 265-8262",
+        "email": "info@theonyxtheatre.com",
+        "website": "https://theonyxtheatre.com/",
+        "logo": "assets/wp/2022/06/mec-thumb-83-83-event-organizer-onyx-downtown-thumbnail.jpg"
+      },
+      "performances": [
+        {
+          "date": "2027-02-07",
+          "time": "19:00"
+        }
+      ]
+    },
+    {
+      "id": "hank-meals-2027",
+      "title": "Hank Meals: Far Out in the Foothills",
+      "presenter": "Paul Emery presents",
+      "series": "nevada-theatre",
+      "categories": [
+        "Community",
+        "Live"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/hank-meals-2027.jpg",
+      "summary": "A slide show and stories about how the foothills were and how they're changing.",
+      "description": [
+        "Hank Meals has photographed and collected stories in the Yuba-Bear watershed for fifty-five years. Join him for Far Out in the Foothills: How it Was and How it's Changing, a slide show and interactive narrative.",
+        "Hank draws on his background in cultural geography and art to shed light on our recent past, with plenty of regional humor along the way."
+      ],
+      "tickets": "https://www.onthestage.tickets/show/paul-emery-music/6b26dadb66d77a011cde757a/tickets",
+      "price": "$25 general admission / $35 reserved seating",
+      "organizer": {
+        "name": "Paul Emery Music",
+        "phone": "(530) 205-0972",
+        "email": "paulemerymusic@yahoo.com",
+        "website": "https://paulemerymusic.com/",
+        "logo": "assets/wp/2019/12/mec-thumb-83-83-event-organizer-paul-emery-presents-thumbnail.jpg"
+      },
+      "performances": [
+        {
+          "date": "2027-02-12",
+          "time": "19:30"
+        }
+      ]
+    },
+    {
+      "id": "elena-rayo-feathers-2027",
+      "title": "Elena Rayo: Feathers Album Release Concert",
+      "presenter": "Paul Emery presents",
+      "series": "nevada-theatre",
+      "categories": [
+        "Music",
+        "Performance",
+        "Live"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/elena-rayo-feathers-2027.jpg",
+      "summary": "Live music, storytelling and visual art celebrating Elena Rayo's new album.",
+      "description": [
+        "Feathers, the new album from Elena Rayo, follows a personal journey through loss, healing and finding love again. Elena brings it to the stage with a full band, projected artwork, sets and costumes.",
+        "The musicians are Chris Golden (bass), Anni McCann (piano and vocals), Emilie Rose (fiddle), Mark McCartney (percussion) and special guest Robbie Angelucci (electric guitar). Directed by Rob Metcalfe."
+      ],
+      "tickets": "https://www.onthestage.tickets/show/paul-emery-music/6b1c7e8db1ffa7328815de59/tickets",
+      "price": "$25 general admission / $35 reserved seating",
+      "organizer": {
+        "name": "Paul Emery Music",
+        "phone": "(530) 205-0972",
+        "email": "paulemerymusic@yahoo.com",
+        "website": "https://paulemerymusic.com/",
+        "logo": "assets/wp/2019/12/mec-thumb-83-83-event-organizer-paul-emery-presents-thumbnail.jpg"
+      },
+      "performances": [
+        {
+          "date": "2027-02-13",
+          "time": "19:30"
+        },
+        {
+          "date": "2027-02-14",
+          "time": "14:00",
+          "note": "Matinee"
+        }
+      ]
+    },
+    {
+      "id": "onyx-valley-girl-2027",
+      "title": "Valley Girl",
+      "presenter": "The Onyx Downtown presents",
+      "series": "onyx-downtown",
+      "categories": [
+        "Film"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/valley-girl-2027.jpg",
+      "summary": "Nicolas Cage and Deborah Foreman in the totally awesome 1983 comedy.",
+      "description": [
+        "When Julie dumps her preppy boyfriend, she falls for Hollywood punk Randy, and her disapproving friends think he's grody to the max. Directed by Martha Coolidge, with a soundtrack full of New Wave hits.",
+        "Part of the Onyx Downtown's Soundtracks & Sweethearts series.",
+        "Rated R. 1 hr 35 min."
+      ],
+      "tickets": "https://www.theonyxtheatre.com/movies/41773-valley-girl-1983/",
+      "price": "$10",
+      "organizer": {
+        "name": "Onyx Downtown",
+        "phone": "(530) 265-8262",
+        "email": "info@theonyxtheatre.com",
+        "website": "https://theonyxtheatre.com/",
+        "logo": "assets/wp/2022/06/mec-thumb-83-83-event-organizer-onyx-downtown-thumbnail.jpg"
+      },
+      "performances": [
+        {
+          "date": "2027-02-14",
+          "time": "19:00"
+        }
+      ]
+    },
+    {
+      "id": "wild-and-scenic-film-festival-2027",
+      "title": "25th Annual Wild & Scenic Film Festival",
+      "presenter": "SYRCL presents",
+      "series": "nevada-theatre",
+      "categories": [
+        "Film",
+        "Festival",
+        "Community"
+      ],
+      "runLabel": "February 18 – 22, 2027",
+      "image": "assets/uploads/wild-and-scenic-2027.jpg",
+      "summary": "SYRCL's environmental film festival returns, with screenings at the Nevada Theatre February 18 to 22.",
+      "description": [
+        "SYRCL's Wild & Scenic Film Festival marks its 25th year on February 18 to 22, 2027, at venues across Nevada City and Grass Valley. The sessions listed here are the ones at the Nevada Theatre.",
+        "See the festival's website for the films in each session, passes and the full schedule."
+      ],
+      "tickets": "https://wsff2027.eventive.org/schedule",
+      "price": "",
+      "organizer": {
+        "name": "SYRCL South Yuba River Citizens League",
+        "phone": "(530) 265-5961",
+        "email": "info@yubariver.org",
+        "website": "https://yubariver.org/",
+        "logo": "assets/wp/2019/12/mec-thumb-83-83-event-organizer-wild-scenic-thumbnail.jpg"
+      },
+      "performances": [
+        {
+          "date": "2027-02-18",
+          "time": "19:15",
+          "note": "Local Connections"
+        },
+        {
+          "date": "2027-02-19",
+          "time": "14:00",
+          "note": "It Takes a Village"
+        },
+        {
+          "date": "2027-02-19",
+          "time": "19:00",
+          "note": "Undamming Klamath"
+        },
+        {
+          "date": "2027-02-20",
+          "time": "10:00",
+          "note": "Land of Canaan"
+        },
+        {
+          "date": "2027-02-20",
+          "time": "13:00",
+          "note": "Refuge Keepers + OXYGÈNE"
+        },
+        {
+          "date": "2027-02-20",
+          "time": "19:00",
+          "note": "Derek vs Derek"
+        },
+        {
+          "date": "2027-02-21",
+          "time": "10:00",
+          "note": "Guided by Horses"
+        },
+        {
+          "date": "2027-02-21",
+          "time": "13:00",
+          "note": "Daughters of the Forest"
+        },
+        {
+          "date": "2027-02-21",
+          "time": "16:00",
+          "note": "Tapir. The Movie"
+        },
+        {
+          "date": "2027-02-21",
+          "time": "19:30",
+          "note": "2027 Award-Winners"
+        },
+        {
+          "date": "2027-02-22",
+          "time": "18:00",
+          "note": "Locals' Night Award-Winners"
+        }
+      ]
+    },
+    {
+      "id": "onyx-grosse-pointe-blank-2027",
+      "title": "Grosse Pointe Blank",
+      "presenter": "The Onyx Downtown presents",
+      "series": "onyx-downtown",
+      "categories": [
+        "Film"
+      ],
+      "runLabel": "",
+      "image": "assets/uploads/grosse-pointe-blank-2027.jpg",
+      "summary": "John Cusack and Minnie Driver in a cult romantic black comedy.",
+      "description": [
+        "Hitman Martin Blank goes home to Michigan for his 10-year high school reunion, where he runs into the girlfriend he stood up on prom night while juggling a contract and a rival assassin.",
+        "Part of the Onyx Downtown's Soundtracks & Sweethearts series.",
+        "Rated R. 1 hr 47 min."
+      ],
+      "tickets": "https://www.theonyxtheatre.com/movies/41760-grosse-pointe-blank/",
+      "price": "$10",
+      "organizer": {
+        "name": "Onyx Downtown",
+        "phone": "(530) 265-8262",
+        "email": "info@theonyxtheatre.com",
+        "website": "https://theonyxtheatre.com/",
+        "logo": "assets/wp/2022/06/mec-thumb-83-83-event-organizer-onyx-downtown-thumbnail.jpg"
+      },
+      "performances": [
+        {
+          "date": "2027-02-28",
+          "time": "19:00"
+        }
+      ]
     }
   ]
 }
