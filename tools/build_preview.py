@@ -23,6 +23,7 @@ function render(file){
   try{ new Function("__loc",B.js)(__loc);} finally{document.addEventListener=add;}
   init&&init();
   history.replaceState(null,"","#"+name+(__loc.search||""));
+  const at=file.split("#")[1]; if(at) setTimeout(()=>{const t=document.getElementById(at); t&&t.scrollIntoView();},300);
 }
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a");if(!a)return;const h=a.getAttribute("href")||"";
   if(/^(index|events|calendar|event|gallery|contact)\.html/.test(h)){e.preventDefault();render(h);}},true);
