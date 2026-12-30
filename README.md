@@ -56,6 +56,8 @@ Events have **no venue field**. Every event is at the default venue in `data/ven
 ## Look and motion
 The layout and movement follow the original WordPress site: white header over the home photo, dropdown menus, the event slider (moves every 6 seconds; pauses under the mouse), hill-shaped section edges, logos that fade in, gallery tiles that swing up, and the slide-in phone menu. It is all in `assets/site.js` and `assets/style.css`, with no libraries. Visitors whose device asks for reduced motion see none of it. The film's YouTube id and the PayPal account are at the top of `assets/site.js`.
 
+The events lists show 10 at a time and the Onyx Downtown and National Theatre Live posters 6 at a time, with a **Load More** button. Change the numbers at `LIST_STEP` and `POSTER_STEP` in `assets/site.js`.
+
 ## Instagram feed
 The home page grid reads `data/instagram.json`. A GitHub Action (`.github/workflows/instagram.yml`) refreshes it every night and saves the images into `assets/ig/`, so nothing loads from Instagram itself.
 

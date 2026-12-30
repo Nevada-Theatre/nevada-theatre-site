@@ -171,6 +171,10 @@ section.black h2,section.black h3{color:#fff}
 .series-links a{background:#fff;color:#333;font-size:.75rem;padding:4px 10px;text-decoration:none;border-radius:2px}
 /* Onyx Downtown and National Theatre Live: posters three across, as many rows as needed (two across on phones) */
 .films{display:flex;flex-wrap:wrap;justify-content:center;gap:48px 36px;max-width:1020px;margin:36px auto 64px}
+.more{text-align:center;margin:36px 0 10px}
+.films+.more{margin:-24px 0 60px}
+.more .btn{font-family:var(--body);font-size:.85rem;padding:12px 30px;cursor:pointer}
+.black .more .btn{background:#fff;color:var(--dark);border-color:#fff}.black .more .btn:hover{background:var(--plum);border-color:var(--plum);color:#fff}
 .none-yet{text-align:center;margin:28px 0 40px}
 .film-card{width:calc((100% - 72px)/3);color:#bbb;text-align:center;text-decoration:none}
 .film-card .pic{aspect-ratio:2/3;overflow:hidden;border-radius:4px;background:#1c1c1c}
