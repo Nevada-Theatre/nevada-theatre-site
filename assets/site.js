@@ -194,8 +194,8 @@ function erow({ e, p }) { // list row: one per performance
       ${e.tickets ? `<a class="btn" style="margin-top:6px;text-align:center" href="${esc(e.tickets)}" target="_blank" rel="noopener">Tickets</a>` : ""}</div>
     <div class="foot"><a class="btn small" href="${evUrl(e)}">View Detail</a></div></article>`;
 }
-function film(e) { // Onyx Downtown: a movie poster with its title and showtimes underneath
-  const times = upcomingPerfs(e).map(p => `<span>${p.at.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })} · ${fmtTime(p.at).toLowerCase()}</span>`).join("");
+function film(e) { // Onyx Downtown and National Theatre Live: a movie poster with its title and showtimes underneath
+  const times = upcomingPerfs(e).map(p => `<span>${p.at.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })} ·&nbsp;${fmtTime(p.at).toLowerCase().replace(" ", "&nbsp;")}</span>`).join("");
   return `<a class="film-card" href="${evUrl(e)}"><div class="pic"><img src="${esc(evImg(e))}" alt="" loading="lazy"></div><h4>${esc(e.title)}</h4><p>${times}</p></a>`;
 }
 function monthGroups(rows) {
@@ -215,8 +215,8 @@ const PAGES = {
     for (const s of ["onyx-downtown", "nt-live"]) {
       const el = document.getElementById("series-" + s); if (!el) continue;
       const r = upcomingRows(all.filter(e => e.series === s));
-      if (s === "onyx-downtown" && r.length) { el.innerHTML = `<div class="films">${[...new Set(r.map(x => x.e))].map(film).join("")}</div>`; continue; }
-      el.innerHTML = r.length ? `<div class="elist">${r.map(erow).join("")}</div>` : `<div class="empty">No event found!</div>`;
+      el.innerHTML = r.length ? `<div class="films">${[...new Set(r.map(x => x.e))].map(film).join("")}</div>`
+        : `<p class="none-yet">New screenings are on the way. Check back soon.</p>`;
     }
     try {
       const ig = await (await fetch("data/instagram.json", { cache: "no-cache" })).json();
