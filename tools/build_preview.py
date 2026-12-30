@@ -6,7 +6,7 @@ for f in ["index","events","calendar","event","gallery","contact"]:
     body=re.search(r"<body([^>]*)>(.*)</body>",h,re.S)
     pages[f+".html"]={"title":re.search(r"<title>(.*?)</title>",h,re.S).group(1),
       "page":re.search(r'data-page="(\w+)"',body.group(1)).group(1),"body":body.group(2).strip()}
-head=re.search(r'(<link href="https://fonts.googleapis.com[^>]+>)',open(f"{root}/index.html").read()).group(1)
+head='<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;700&family=Arvo:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">'  # one file can't carry the fonts
 import base64
 fallback="data:image/svg+xml;base64,"+base64.b64encode(open(f"{root}/assets/event-fallback.svg","rb").read()).decode()
 js=open(f"{root}/assets/site.js").read().replace('"assets/event-fallback.svg"',json.dumps(fallback)).replace("location.pathname","__loc.pathname").replace("location.search","__loc.search")
