@@ -23,6 +23,8 @@ for k in ("name", "street", "city", "region", "postalCode"):
 orgs = json.loads((p.parent / "organizers.json").read_text()).get("organizers", [])
 names = [o.get("name", "").strip().lower() for o in orgs]
 for n in sorted({n for n in names if not n or names.count(n) > 1}): errs.append(f"data/organizers.json: {'entry without a name' if not n else 'duplicate organizer ' + n}")
+hidden = [e.get("title", "?") for e in d.get("events", []) if e.get("hidden")]
+if hidden: print("NOTE: hidden from the website: " + "; ".join(hidden))
 nopic = [e.get("title", "?") for e in d.get("events", []) if not e.get("image")]
 if nopic: print("NOTE: no poster yet (the site shows the plain Nevada Theatre picture): " + "; ".join(nopic))
 print("\n".join(errs) or f"OK: {len(ids)} events, {sum(len(e['performances']) for e in d['events'])} performances")

@@ -8,6 +8,7 @@ const SITE = {
   instagram: "https://www.instagram.com/nevadatheatre",
   newsletter: "https://nevadatheatre.us11.list-manage.com/subscribe?u=9f3a7d10d5655a19888702d9e&id=53525c2f03",
   paypal: "ntc@nevadatheatre.com",
+  stats: "", // GoatCounter account name for visitor stats, e.g. "nevadatheatre" for nevadatheatre.goatcounter.com. Empty = no stats.
   film: "1ACe44QVRSA", // YouTube id of "A Vision of Here"
   series: {
     "nevada-theatre": { label: "Nevada Theatre", cls: "" },
@@ -76,7 +77,16 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".fade").forEach(el => whenSeen(el, .5));
   const page = document.body.dataset.page;
   if (PAGES[page]) PAGES[page]();
+  stats();
 });
+
+/* Visitor stats: counts page views with GoatCounter, without cookies. Off until SITE.stats is set; the admin page is never counted. */
+function stats() {
+  if (!SITE.stats) return;
+  const s = document.createElement("script");
+  s.async = true; s.src = "https://gc.zgo.at/count.js"; s.dataset.goatcounter = `https://${SITE.stats}.goatcounter.com/count`;
+  document.head.appendChild(s);
+}
 
 /* ---------- motion, matched to the WordPress site ---------- */
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches; // visitors who ask their device for less motion
@@ -145,7 +155,7 @@ async function loadEvents() {
   if (!_events) {
     const [r, v] = await Promise.all([fetch("data/events.json", { cache: "no-cache" }), fetch("data/venue.json", { cache: "no-cache" }).catch(() => null)]);
     if (v && v.ok) VENUE = await v.json();
-    _events = (await r.json()).events.map(e => ({
+    _events = (await r.json()).events.filter(e => !e.hidden).map(e => ({
       ...e,
       performances: (e.performances || []).map(p => ({ ...p, at: toDate(p.date, p.time) })).sort((a, b) => a.at - b.at)
     }));
