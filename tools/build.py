@@ -30,7 +30,7 @@ def place(v, kind="Place"):
 VENUE = place(DEFAULT_VENUE, "PerformingArtsTheater")
 venue_of = lambda e: e["venue"] if (e.get("venue") or {}).get("name") else DEFAULT_VENUE
 venue_line = lambda v: ", ".join(x for x in [v.get("street"), ", ".join(y for y in [v.get("city"), " ".join(z for z in [v.get("region"), v.get("postalCode")] if z)] if y)] if x)
-DEFAULT_IMAGE = "https://nevadatheatre.com/wp-content/uploads/2019/12/nevada-theatre-side-steve-hillis-01.jpg"  # share picture for pages and for events with no poster
+DEFAULT_IMAGE = "assets/wp/2019/12/nevada-theatre-side-steve-hillis-01.jpg"  # share picture for pages and for events with no poster
 FALLBACK_IMAGE = "assets/event-fallback.svg"  # shown on the page for an event with no poster
 PAGES = {  # page file -> (title, description)
     "index.html": ("Nevada Theatre · Nevada City, CA · Est. 1865", "The Nevada Theatre is the oldest continuously operated theatre venue on the West Coast. Live theatre, music, film and events in downtown Nevada City, California."),

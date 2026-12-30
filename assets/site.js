@@ -17,7 +17,7 @@ const SITE = {
 const NAV = [
   ["index.html", "Nevada Theatre"], ["events.html", "Events"], ["calendar.html", "Calendar"], ["contact.html", "Contact"]
 ];
-const IMG = "https://nevadatheatre.com/wp-content/uploads/"; // before WordPress is switched off, tools/import_wp_images.py copies these into assets/wp/ and changes this line
+const IMG = "assets/wp/"; // before WordPress is switched off, tools/import_wp_images.py copies these into assets/wp/ and changes this line
 const ICON = {
   fb: '<svg viewBox="0 0 24 24"><path d="M14 8V6c0-.9.6-1 1-1h3V1h-4C10.3 1 9 3.7 9 6v2H6v4h3v11h5V12h3.5l.5-4z"/></svg>',
   ig: '<svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 100 10 5 5 0 000-10zm0 8.2a3.2 3.2 0 110-6.4 3.2 3.2 0 010 6.4zM17.3 5.5a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4zM12 2c-2.7 0-3 0-4.1.1C4.3 2.3 2.3 4.3 2.1 7.9 2 9 2 9.3 2 12s0 3 .1 4.1c.2 3.6 2.2 5.6 5.8 5.8 1.1.1 1.4.1 4.1.1s3 0 4.1-.1c3.6-.2 5.6-2.2 5.8-5.8.1-1.1.1-1.4.1-4.1s0-3-.1-4.1c-.2-3.6-2.2-5.6-5.8-5.8C15 2 14.7 2 12 2zm0 1.8c2.7 0 3 0 4 .1 2.7.1 3.9 1.4 4.1 4.1.1 1 .1 1.3.1 4s0 3-.1 4c-.2 2.7-1.4 3.9-4.1 4.1-1 .1-1.3.1-4 .1s-3 0-4-.1c-2.7-.2-3.9-1.4-4.1-4.1-.1-1-.1-1.3-.1-4s0-3 .1-4C4.1 5.3 5.3 4.1 8 4c1-.1 1.3-.2 4-.2z"/></svg>',
