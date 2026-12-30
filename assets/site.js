@@ -127,13 +127,13 @@ function slider(el, cards) { // one show at a time; moves on every 6 seconds and
   const n = cards.length;
   if (n < 2) { el.innerHTML = `<div class="slider"><div class="slides">${cards.join("")}</div></div>`; return; }
   el.innerHTML = `<div class="slider" role="group" aria-roledescription="carousel" aria-label="Upcoming events"><div class="slides">${[cards[n - 1], ...cards, cards[0]].join("")}</div></div>
-    <div class="slide-nav"><button data-d="-1">‹ &nbsp;Prev</button><button data-d="1">Next&nbsp; ›</button></div>`;
-  const track = el.querySelector(".slides"); let i = 1, wrap, x0 = null, held = false;
+    <div class="slide-nav"><button data-d="-1">‹ &nbsp;Prev</button><button data-d="1">Next&nbsp; ›</button>${calm() ? "" : `<button class="pause">Pause</button>`}</div>`;
+  const track = el.querySelector(".slides"); let i = 1, wrap, x0 = null, held = false, paused = false;
   const place = move => { track.style.transition = move && !calm() ? "" : "none"; track.style.transform = `translateX(${-100 * i}%)`; [...track.children].forEach((c, k) => { c.inert = k !== i; if (Math.abs(k - i) < 2) c.querySelectorAll("img").forEach(m => { m.loading = "eager"; }); }); };
   const settle = () => { clearTimeout(wrap); if (i === 0 || i === n + 1) { i = i ? 1 : n; place(false); track.offsetWidth; } };
   const go = d => { settle(); i += d; place(true); wrap = setTimeout(settle, 300); };
-  let timer; const run = () => { clearInterval(timer); if (!calm()) timer = setInterval(() => { if (!el.isConnected) return clearInterval(timer); if (!held && !document.hidden && !el.contains(document.activeElement)) go(1); }, 6000); };
-  el.addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b) { go(+b.dataset.d); run(); } });
+  let timer; const run = () => { clearInterval(timer); if (!calm()) timer = setInterval(() => { if (!el.isConnected) return clearInterval(timer); if (!held && !paused && !document.hidden && !el.contains(document.activeElement)) go(1); }, 6000); };
+  el.addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b) { go(+b.dataset.d); run(); } const p = e.target.closest(".pause"); if (p) { paused = !paused; p.textContent = paused ? "Play" : "Pause"; } });
   el.addEventListener("pointerenter", e => { held = e.pointerType === "mouse"; }); el.addEventListener("pointerleave", () => { held = false; });
   track.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
   track.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 45) { go(dx < 0 ? 1 : -1); run(); } });
