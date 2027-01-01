@@ -44,6 +44,8 @@ const poster = (src, w, h, phone) => { // a show's poster: always whole, never c
   const p = PICS[src], fit = (a, b) => p ? `min(${a}, ${Math.ceil(b * p[0] / p[1])}px)` : a;
   return `<img class="blur" ${picSet(src, "160px")} alt="" loading="lazy"><img class="whole" ${picSet(src, `${phone ? `(max-width:${phone[0]}px) ${fit("100vw", phone[1])}, ` : ""}${fit(w, h)}`)} alt="" loading="lazy">`; };
 
+const enlarge = (e, cls, html) => e.image ? `<button type="button" class="${cls}" data-poster="${esc(e.image)}" data-title="${esc(e.title)}" aria-label="Enlarge poster: ${esc(e.title)}">${html}</button>` : `<span class="${cls}">${html}</span>`; // a poster that opens large when clicked
+
 const socials = () => `<div class="social"><a href="${SITE.facebook}" aria-label="Facebook">${ICON.fb}</a><a href="${SITE.instagram}" aria-label="Instagram">${ICON.ig}</a><a href="mailto:info@nevadatheatre.com" aria-label="Email">${ICON.mail}</a></div>`;
 
 function header() {
@@ -85,6 +87,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.body.insertAdjacentHTML("beforeend", '<button class="to-top" aria-label="Back to top"></button>');
   document.querySelectorAll("[data-form]").forEach(el => { el.innerHTML = el.dataset.form === "donate" ? donateForm() : newsletterForm(); });
   document.querySelector(".skip").addEventListener("click", e => { e.preventDefault(); const m = document.getElementById("main"); if (m) { m.focus(); m.scrollIntoView(); } });
+  document.addEventListener("click", e => { const b = e.target.closest("[data-poster]"); if (b) lightbox([{ image: b.dataset.poster, caption: b.dataset.title, alt: b.dataset.title + " poster" }]); });
   menu(); toTop(); waves();
   document.querySelectorAll(".fade").forEach(el => whenSeen(el, .5));
   const page = document.body.dataset.page;
@@ -142,12 +145,12 @@ function slider(el, cards) { // one show at a time; moves on every 6 seconds and
   place(false); run();
 }
 function lightbox(items, at = 0) { // items: {image, caption} or {video}
-  const d = document.createElement("dialog"); d.className = "lightbox"; d.setAttribute("aria-label", items[0].video ? "Film" : "Photo gallery");
+  const d = document.createElement("dialog"); d.className = "lightbox"; d.setAttribute("aria-label", items[0].video ? "Film" : items.length > 1 ? "Photo gallery" : "Poster");
   d.innerHTML = `<div class="lb-body"></div>${items.length > 1 ? '<button class="lb-prev" aria-label="Previous photo">‹</button><button class="lb-next" aria-label="Next photo">›</button>' : ""}<button class="lb-close" aria-label="Close">×</button>`;
   const body = d.querySelector(".lb-body");
   const show = k => { at = (k + items.length) % items.length; const x = items[at];
     body.innerHTML = x.video ? `<iframe src="https://www.youtube-nocookie.com/embed/${x.video}?autoplay=1&amp;rel=0" title="A Vision of Here" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`
-      : `<figure><img src="${esc(picBest(x.image))}" alt="${esc(x.alt || x.caption || "Nevada Theatre")}"><figcaption>${esc(x.caption || "")}<span>${at + 1} of ${items.length}</span></figcaption></figure>`; };
+      : `<figure><img src="${esc(picBest(x.image))}" alt="${esc(x.alt || x.caption || "Nevada Theatre")}"><figcaption>${esc(x.caption || "")}${items.length > 1 ? `<span>${at + 1} of ${items.length}</span>` : ""}</figcaption></figure>`; };
   const close = () => { d.classList.remove("on"); setTimeout(() => { d.close(); d.remove(); }, calm() ? 0 : 300); };
   d.addEventListener("click", e => { if (e.target.closest(".lb-prev")) show(at - 1); else if (e.target.closest(".lb-next")) show(at + 1); else if (!e.target.closest("img,iframe,figcaption")) close(); });
   d.addEventListener("keydown", e => { if (items.length > 1 && e.key === "ArrowLeft") show(at - 1); if (items.length > 1 && e.key === "ArrowRight") show(at + 1); });
@@ -206,10 +209,10 @@ function ucard({ e, p }) { // home "Upcoming Events" card: one per performance
     <h4><a href="${evUrl(e)}">${esc(e.presenter ? e.presenter.replace(/Presents$/i, "presents").replace(/presents presents$/i,"presents") + " " : "")}${esc(e.title)}</a></h4>
     <div class="meta">${ICON.pin}${esc(venueOf(e) === VENUE ? venueLine(VENUE) : venueOf(e).name + ", " + venueLine(venueOf(e)))}</div><div class="meta">${ICON.clock}${fmtTime(p.at).toLowerCase()}</div>
     <div><a class="btn small" href="${evUrl(e)}" aria-label="View Detail: ${esc(e.title)}">View Detail</a></div></div>
-    <a class="img" href="${evUrl(e)}" tabindex="-1" aria-hidden="true">${poster(evImg(e), "640px", 600, [767, 460])}</a></article>`;
+    ${enlarge(e, "img", poster(evImg(e), "640px", 500, [767, 360]))}</article>`;
 }
 function erow({ e, p }) { // list row: one per performance
-  return `<article class="erow"><a class="img" href="${evUrl(e)}" tabindex="-1" aria-hidden="true">${poster(evImg(e), "285px", 430, [560, 530])}</a>
+  return `<article class="erow">${enlarge(e, "img", poster(evImg(e), "285px", 320, [560, 220]))}
     <div class="txt"><h3><a href="${evUrl(e)}">${esc(e.title)}</a></h3><p>${esc(excerpt(e))}</p></div>
     <div class="side"><div class="meta">${ICON.cal}<b>${p.at.getDate()} ${p.at.toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</b></div>
       <div class="meta">${ICON.clock}${fmtTime(p.at)}${p.note ? " · " + esc(p.note) : ""}</div><div class="meta">${venueHtml(e)}</div>
@@ -293,7 +296,7 @@ const PAGES = {
     const el = document.getElementById("cal"), title = document.getElementById("cal-title"), side = document.getElementById("cal-list");
     const prevB = document.getElementById("prev"), nextB = document.getElementById("next");
     const perfsOn = d => { const r = []; all.forEach(e => e.performances.forEach(p => { if (p.at.toDateString() === d.toDateString()) r.push({ e, p }); })); return r.sort((a, b) => a.p.at - b.p.at); };
-    const item = ({ e, p }) => `<div class="cal-item"><img ${picSet(evImg(e), "110px")} alt="" loading="lazy"><div>${p.at.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}<br>${ICON.clock} ${fmtTime(p.at).toLowerCase()}<br><a href="${evUrl(e)}">${esc(e.title)}</a><br><span class="muted">Nevada Theatre</span></div></div>`;
+    const item = ({ e, p }) => `<div class="cal-item">${enlarge(e, "pic", `<img ${picSet(evImg(e), "72px")} alt="" loading="lazy">`)}<div>${p.at.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}<br>${ICON.clock} ${fmtTime(p.at).toLowerCase()}<br><a href="${evUrl(e)}">${esc(e.title)}</a><br><span class="muted">Nevada Theatre</span></div></div>`;
     const shell = document.querySelector(".cal-shell"), find = document.getElementById("cal-find"), now = new Date().toDateString();
     const month = step => { // the calendar fades out, changes, and fades back in
       m += step; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } sel = null; find.value = "";
@@ -341,7 +344,7 @@ const PAGES = {
     const when = next || e.performances[e.performances.length - 1];
     el.innerHTML = `${when ? `<div class="datebar"><div>${ICON.cal}<p><b>${next ? (e.performances.length > 1 ? "Next show" : "Date") : "Date"}</b>${fmtDate(when.at)}${next ? "" : '<em>This event has passed</em>'}</p></div><div>${ICON.clock}<p><b>Time</b>${fmtTime(when.at)}${when.note ? `<br><small>${esc(when.note)}</small>` : ""}</p></div></div>` : ""}
       <div>
-        <img ${picSet(evImg(e), "(max-width:860px) calc(100vw - 40px), 860px")} fetchpriority="high" alt="${e.image ? esc(e.title) + " poster" : "Nevada Theatre"}" style="margin-bottom:24px;width:100%">
+        ${enlarge(e, "show-poster", `<img ${picSet(evImg(e), "(max-width:860px) calc(100vw - 40px), 860px")} fetchpriority="high" alt="${e.image ? esc(e.title) + " poster" : "Nevada Theatre"}" style="width:100%">`)}
         <div class="box story">${(e.categories || []).length ? `<div class="tags">${e.categories.map(c => `<span class="tag">${esc(c)}</span>`).join("")}</div>` : ""}
         ${e.runLabel ? `<p><b>${esc(e.runLabel)}</b></p>` : ""}
         ${(Array.isArray(e.description) ? e.description : [e.description || e.summary || ""]).map(p => `<p>${esc(p)}</p>`).join("")}
