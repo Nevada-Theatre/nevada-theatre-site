@@ -40,7 +40,9 @@ const PICS = {}; // original -> [width, height, address of the copies, [widths]]
 const picSet = (src, sizes) => { const p = PICS[src]; return p ? `src="${esc(src)}" srcset="${p[3].map(w => `${p[2]}-${w}.webp ${w}w`).join(", ")}" sizes="${sizes}" width="${p[0]}" height="${p[1]}"` : `src="${esc(src)}"`; };
 const picBest = src => { const p = PICS[src]; return p ? `${p[2]}-${p[3][p[3].length - 1]}.webp` : src; };
 const fill = (src, w, h, phone) => { const p = PICS[src], wide = `${Math.ceil(h * (p ? p[0] / p[1] : 1))}px`; return picSet(src, `${phone ? `(max-width:560px) max(${phone}, ${wide}), ` : ""}max(${w}, ${wide})`); }; // for a picture cropped to fill a box w wide (CSS) and h px high
-const cover = (src, w, h, phone) => `<img class="cover" ${fill(src, w, h, phone)} alt="" loading="lazy">`;
+const poster = (src, w, h, phone) => { // a show's poster: always whole, never cropped, up to w wide (CSS) and h px high. A soft blurred copy of itself fills any space left over.
+  const p = PICS[src], fit = (a, b) => p ? `min(${a}, ${Math.ceil(b * p[0] / p[1])}px)` : a;
+  return `<img class="blur" ${picSet(src, "160px")} alt="" loading="lazy"><img class="whole" ${picSet(src, `${phone ? `(max-width:${phone[0]}px) ${fit("100vw", phone[1])}, ` : ""}${fit(w, h)}`)} alt="" loading="lazy">`; };
 
 const socials = () => `<div class="social"><a href="${SITE.facebook}" aria-label="Facebook">${ICON.fb}</a><a href="${SITE.instagram}" aria-label="Instagram">${ICON.ig}</a><a href="mailto:info@nevadatheatre.com" aria-label="Email">${ICON.mail}</a></div>`;
 
@@ -204,10 +206,10 @@ function ucard({ e, p }) { // home "Upcoming Events" card: one per performance
     <h4><a href="${evUrl(e)}">${esc(e.presenter ? e.presenter.replace(/Presents$/i, "presents").replace(/presents presents$/i,"presents") + " " : "")}${esc(e.title)}</a></h4>
     <div class="meta">${ICON.pin}${esc(venueOf(e) === VENUE ? venueLine(VENUE) : venueOf(e).name + ", " + venueLine(venueOf(e)))}</div><div class="meta">${ICON.clock}${fmtTime(p.at).toLowerCase()}</div>
     <div><a class="btn small" href="${evUrl(e)}" aria-label="View Detail: ${esc(e.title)}">View Detail</a></div></div>
-    <div class="img">${cover(evImg(e), "min(100vw, 640px)", 500)}</div></article>`;
+    <a class="img" href="${evUrl(e)}" tabindex="-1" aria-hidden="true">${poster(evImg(e), "640px", 600, [767, 460])}</a></article>`;
 }
 function erow({ e, p }) { // list row: one per performance
-  return `<article class="erow"><a class="img" href="${evUrl(e)}" tabindex="-1" aria-hidden="true">${cover(evImg(e), "285px", 260, "100vw")}</a>
+  return `<article class="erow"><a class="img" href="${evUrl(e)}" tabindex="-1" aria-hidden="true">${poster(evImg(e), "285px", 430, [560, 530])}</a>
     <div class="txt"><h3><a href="${evUrl(e)}">${esc(e.title)}</a></h3><p>${esc(excerpt(e))}</p></div>
     <div class="side"><div class="meta">${ICON.cal}<b>${p.at.getDate()} ${p.at.toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</b></div>
       <div class="meta">${ICON.clock}${fmtTime(p.at)}${p.note ? " · " + esc(p.note) : ""}</div><div class="meta">${venueHtml(e)}</div>
@@ -216,7 +218,7 @@ function erow({ e, p }) { // list row: one per performance
 }
 function film(e) { // Onyx Downtown and National Theatre Live: a movie poster with its title and showtimes underneath
   const times = upcomingPerfs(e).map(p => `<span>${p.at.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })} ·&nbsp;${fmtTime(p.at).toLowerCase().replace(" ", "&nbsp;")}</span>`).join("");
-  return `<a class="film-card" href="${evUrl(e)}"><div class="pic"><img ${fill(evImg(e), "min(50vw, 320px)", 480)} alt="" loading="lazy"></div><h4>${esc(e.title)}</h4><p>${times}</p></a>`;
+  return `<a class="film-card" href="${evUrl(e)}"><div class="pic"><img ${picSet(evImg(e), "(max-width:767px) 50vw, 320px")} alt="" loading="lazy"></div><h4>${esc(e.title)}</h4><p>${times}</p></a>`;
 }
 function monthGroups(rows) {
   let html = "", cur = "";
@@ -254,7 +256,7 @@ const PAGES = {
       const ig = await (await fetch("data/instagram.json", { cache: "no-cache" })).json();
       const el = document.getElementById("ig");
       if (el && ig.posts.length) el.innerHTML = `<div class="ig-head"><img width="340" height="156" src="${IMG}2021/09/nevada-theatre-header.png" alt=""><div><h3>${esc(ig.profile.username)}</h3><p>${esc(ig.profile.bio)}</p></div></div>
-        <div class="ig">${ig.posts.slice(0, 8).map(p => `<a class="${p.video ? "video" : ""}" href="${esc(p.url)}" target="_blank" rel="noopener">${cover(p.image, "min(50vw, 300px)", 200)}<span>${esc(p.caption)}</span></a>`).join("")}</div>`;
+        <div class="ig">${ig.posts.slice(0, 8).map(p => `<a class="${p.video ? "video" : ""}" href="${esc(p.url)}" target="_blank" rel="noopener">${poster(p.image, "min(50vw, 300px)", 300)}<span>${esc(p.caption)}</span></a>`).join("")}</div>`;
     } catch (_) {}
     loadMore(document.getElementById("events-list"), upcomingRows(all), LIST_STEP, x => monthGroups(x) || `<div class="empty">No event found!</div>`);
     const jump = /^#[\w-]+$/.test(location.hash) && document.querySelector(location.hash); // the page grew while loading: land on the section asked for
@@ -291,7 +293,7 @@ const PAGES = {
     const el = document.getElementById("cal"), title = document.getElementById("cal-title"), side = document.getElementById("cal-list");
     const prevB = document.getElementById("prev"), nextB = document.getElementById("next");
     const perfsOn = d => { const r = []; all.forEach(e => e.performances.forEach(p => { if (p.at.toDateString() === d.toDateString()) r.push({ e, p }); })); return r.sort((a, b) => a.p.at - b.p.at); };
-    const item = ({ e, p }) => `<div class="cal-item"><img ${fill(evImg(e), "64px", 64)} alt="" loading="lazy"><div>${p.at.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}<br>${ICON.clock} ${fmtTime(p.at).toLowerCase()}<br><a href="${evUrl(e)}">${esc(e.title)}</a><br><span class="muted">Nevada Theatre</span></div></div>`;
+    const item = ({ e, p }) => `<div class="cal-item"><img ${picSet(evImg(e), "110px")} alt="" loading="lazy"><div>${p.at.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}<br>${ICON.clock} ${fmtTime(p.at).toLowerCase()}<br><a href="${evUrl(e)}">${esc(e.title)}</a><br><span class="muted">Nevada Theatre</span></div></div>`;
     const shell = document.querySelector(".cal-shell"), find = document.getElementById("cal-find"), now = new Date().toDateString();
     const month = step => { // the calendar fades out, changes, and fades back in
       m += step; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } sel = null; find.value = "";
@@ -349,11 +351,11 @@ const PAGES = {
         ${e.tickets || e.price ? `<div class="box">${e.tickets ? `<a class="btn-tix" href="${esc(e.tickets)}" target="_blank" rel="noopener">Tickets</a>` : ""}${e.price ? `<p style="margin:0"><b>Cost:</b> ${esc(e.price)}</p>` : ""}</div>` : ""}
         ${e.performances.length > 1 ? `<div class="box"><h2>All performances</h2><ul class="perf">${e.performances.map(p => `<li class="${p.at < now ? "past" : ""}"><span>${fmtDate(p.at)}${p.note ? `<br><small class="muted">${esc(p.note)}</small>` : ""}</span><b>${fmtTime(p.at)}</b></li>`).join("")}</ul></div>` : ""}
         <div class="box"><h2>Location</h2><div class="meta" style="font-size:.8rem">${venueHtml(e)}</div></div>
-        ${o.name ? `<div class="box"><h2>Organizer</h2>${o.logo ? `<img src="${esc(o.logo)}" alt="" style="width:83px;height:83px;object-fit:cover;border-radius:3px;margin-bottom:8px">` : ""}<p style="margin:0;font-size:.85rem"><b>${esc(o.name)}</b>${o.phone ? `<br>${esc(o.phone)}` : ""}${o.email ? `<br><a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ""}${o.website ? `<br><a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>` : ""}</p></div>` : ""}
+        ${o.name ? `<div class="box"><h2>Organizer</h2>${o.logo ? `<img src="${esc(o.logo)}" alt="" style="width:83px;height:83px;object-fit:contain;border-radius:3px;margin-bottom:8px">` : ""}<p style="margin:0;font-size:.85rem"><b>${esc(o.name)}</b>${o.phone ? `<br>${esc(o.phone)}` : ""}${o.email ? `<br><a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ""}${o.website ? `<br><a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>` : ""}</p></div>` : ""}
       </aside>`;
     // tabs on the screen edges that slide open to the previous and next show
     const order = _events.filter(x => x.performances.length).sort((a, b) => a.performances[0].at - b.performances[0].at), k = order.findIndex(x => x.id === e.id);
-    const tab = (x, c, t) => x ? `<a class="ev-tab ${c}" href="${evUrl(x)}" aria-label="${t} event: ${esc(x.title)}"><i>${c === "prev" ? "‹" : "›"}</i><span>${esc(x.title)}</span><img ${fill(evImg(x), "80px", 80)} alt="" loading="lazy"></a>` : "";
+    const tab = (x, c, t) => x ? `<a class="ev-tab ${c}" href="${evUrl(x)}" aria-label="${t} event: ${esc(x.title)}"><i>${c === "prev" ? "‹" : "›"}</i><span>${esc(x.title)}</span><img ${picSet(evImg(x), "80px")} alt="" loading="lazy"></a>` : "";
     if (k >= 0) (document.getElementById("main") || document.body).insertAdjacentHTML("beforeend", tab(order[k - 1], "prev", "Previous") + tab(order[k + 1], "next", "Next"));
   }
 };
