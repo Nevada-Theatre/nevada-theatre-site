@@ -1165,6 +1165,26 @@
         }
       ],
       "source": "Email from Nevada Theatre, Dec 29 2026: \"National Theatre Live Events\""
+    },
+    {
+      "id": "happy-new-year-2027",
+      "title": "Happy New Year!",
+      "presenter": "",
+      "series": "nevada-theatre",
+      "categories": [],
+      "runLabel": "",
+      "image": "assets/uploads/happy-new-year-myda81ul.jpg",
+      "description": [],
+      "tickets": "",
+      "price": "",
+      "organizer": {},
+      "performances": [
+        {
+          "date": "2027-01-01",
+          "time": "19:30"
+        }
+      ],
+      "summary": ""
     }
   ]
 }
