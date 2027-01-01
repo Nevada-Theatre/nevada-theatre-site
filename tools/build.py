@@ -303,7 +303,9 @@ def main():
     (out / "robots.txt").write_text(f"User-agent: *\nDisallow:\n\nSitemap: {site}/sitemap.xml\n")
     nf = set_head((ROOT / "events.html").read_text(), head_tags(f"Page not found · {NAME}", "That page could not be found.", "", absolute(DEFAULT_IMAGE, site), '<meta name="robots" content="noindex">\n'))
     base = re.sub(r"^https?://[^/]+", "", site) + "/"
-    nf = nf.replace("<head>", f'<head><base href="{esc(base)}">', 1).replace('<h1 style="font-size:2rem">Events</h1>', '<h1 style="font-size:2rem">Page not found</h1><p>That page has moved or no longer exists. Here is what\'s coming up:</p>')
+    nf = nf.replace("<head>", f'<head><base href="{esc(base)}">', 1)
+    nf, n = re.subn(r"(<h1[^>]*>)Events</h1>", r"\1Page not found</h1><p>That page has moved or no longer exists. Here is what's coming up:</p>", nf, count=1)
+    assert n == 1, "events.html heading changed; update the 404 page in tools/build.py"
     (out / "404.html").write_text(nf)
     # old addresses (the WordPress site and the one before it) lead to the matching new page
     for old, new in json.loads((ROOT / "data" / "redirects.json").read_text())["redirects"].items():
