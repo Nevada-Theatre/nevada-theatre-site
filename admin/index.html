@@ -286,6 +286,9 @@ $("f-img-rm").onclick = () => { S.img = ""; $("f-img").value = ""; setPoster("")
 function closeForm() { $("ev-form").hidden = true; $("ev-list").hidden = false; drawList(); }
 $("cancel-ev").onclick = closeForm;
 
+// the line under the title in Google results and link previews
+const autoSummary = t => !t || t.length <= 160 ? t || "" : t.slice(0, 159).replace(/\s+\S*$/, "") + "…";
+
 $("ev-form").onsubmit = async ev => {
   ev.preventDefault();
   const perfs = [...$("perfs").children].map(r => { const [da, ti, no] = r.querySelectorAll("input"); return { date: da.value, time: ti.value, note: no.value.trim() }; }).filter(p => p.date)
@@ -312,7 +315,8 @@ $("ev-form").onsubmit = async ev => {
       image, description: $("f-desc").value.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean),
       tickets: $("f-tickets").value.trim(), price: $("f-price").value.trim(), organizer: org, performances: perfs };
     if (venue.name) item.venue = venue; else delete item.venue; // no venue = the theatre (data/venue.json)
-    item.summary = (item.description[0] || "").slice(0, 160);
+    const was = [].concat(old.description || [])[0] || ""; // a summary written by hand stays; one made from the description follows it
+    if (!old.summary || [autoSummary(was), was.slice(0, 160)].includes(old.summary)) item.summary = autoSummary(item.description[0]);
     const data = await changeJson("data/events.json", `${S.editing ? "Update" : "Add"} event: ${title}`, data => { const i = data.events.findIndex(e => e.id === id); if (i >= 0) data.events[i] = item; else data.events.push(item); });
     S.events = data.events;
     if (org.name) { // keep the saved organizers list up to date
