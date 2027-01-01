@@ -1184,7 +1184,8 @@
           "time": "19:30"
         }
       ],
-      "summary": ""
+      "summary": "",
+      "hidden": true
     }
   ]
 }
