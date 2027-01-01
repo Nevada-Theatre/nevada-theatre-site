@@ -1,0 +1,62 @@
+name: Publish to HostRocket
+# Copies the finished site to the theatre's web host whenever anything changes. It does nothing until the two
+# secrets below are saved (repo Settings -> Secrets and variables -> Actions). See hosting/LAUNCH.md.
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ["Update Instagram feed", "Copy images from WordPress"]
+    types: [completed]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: hostrocket
+  cancel-in-progress: false # let a publish finish; the next one starts right after
+env:
+  # LAUNCH DAY: change this to https://nevadatheatre.com after the .htaccess swap.
+  SITE_URL: https://nevadatheatre.com/newsite
+  FTP_HOST: sh2.hostrocket.com
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 45
+    steps:
+      - name: Look for the HostRocket login
+        id: login
+        env:
+          FTP_USER: ${{ secrets.HOSTROCKET_FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.HOSTROCKET_FTP_PASSWORD }}
+        run: |
+          if [ -n "$FTP_USER" ] && [ -n "$FTP_PASSWORD" ]; then echo "ready=yes" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Skipped: the HostRocket login is not saved in this repository's secrets yet."; fi
+      - if: steps.login.outputs.ready
+        uses: actions/checkout@v6
+        with:
+          ref: main # the newest version, including changes made while this run was waiting
+      - name: Check the events file
+        if: steps.login.outputs.ready
+        run: python3 tools/check_events.py
+      - name: Build the site
+        if: steps.login.outputs.ready
+        run: |
+          python3 -m pip install --quiet --break-system-packages pillow
+          python3 tools/build.py --out _site --url "$SITE_URL"
+          git rev-parse HEAD > _site/version.txt
+      - name: Copy it to HostRocket
+        if: steps.login.outputs.ready
+        env:
+          FTP_USER: ${{ secrets.HOSTROCKET_FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.HOSTROCKET_FTP_PASSWORD }}
+        run: python3 tools/publish_ftp.py --from _site --host "$FTP_HOST"
+      - name: Check that the web address shows this version
+        if: steps.login.outputs.ready
+        run: |
+          want=$(cat _site/version.txt)
+          for i in 1 2 3 4 5; do
+            got=$(curl -sS -m 30 "$SITE_URL/version.txt?$want" || true)
+            [ "$got" = "$want" ] && echo "Live at $SITE_URL/" && exit 0
+            sleep 10
+          done
+          echo "::error::The files were copied, but $SITE_URL/ is not showing this version. It answered: $(echo "$got" | head -c 200)"; exit 1
