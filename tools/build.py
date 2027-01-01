@@ -49,7 +49,8 @@ LIVE = re.compile(r"^https://nevadatheatre\.com$", re.I)  # the only address sea
 HOST_RULES = r"""# Made by tools/build.py for the theatre's web host. Changes made here are overwritten on the next publish.
 Options -Indexes
 DirectoryIndex index.html
-ErrorDocument 404 {base}404.html
+# The file's real place on the host: HostRocket's server does not find it through the launch rules
+ErrorDocument 404 /newsite/404.html
 # Having its own (empty) rules keeps WordPress's rules, one folder up, out of this folder
 RewriteEngine On
 <Files ".publish-manifest.json">
@@ -320,7 +321,7 @@ def main():
             t = p.read_text()
             if 'name="robots"' not in t: p.write_text(re.sub(r"(<meta charset=[^>]*>)", r'\1<meta name="robots" content="noindex">', t, count=1))
     (out / ".nojekyll").write_text("")
-    (out / ".htaccess").write_text(HOST_RULES.format(base=base, test="" if LIVE.search(site) else '  Header set X-Robots-Tag "noindex"\n'))  # read by HostRocket, ignored by GitHub Pages
+    (out / ".htaccess").write_text(HOST_RULES.format(test="" if LIVE.search(site) else '  Header set X-Robots-Tag "noindex"\n'))  # read by HostRocket, ignored by GitHub Pages
     print(f"Built {len(events)} event pages, {len(urls)} sitemap URLs -> {out}")
 
 if __name__ == "__main__":

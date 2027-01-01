@@ -1,5 +1,7 @@
 # Hosting the site at HostRocket
 
+**Launched January 1, 2027.** The old WordPress settings file is `public_html/.htaccess-wordpress`.
+
 The theatre's domain and email settings are not involved in any of this. Only files on the web host change.
 
 ## How publishing works
