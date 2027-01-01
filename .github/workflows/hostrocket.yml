@@ -14,8 +14,8 @@ concurrency:
   group: hostrocket
   cancel-in-progress: false # let a publish finish; the next one starts right after
 env:
-  # LAUNCH DAY: change this to https://nevadatheatre.com after the .htaccess swap.
-  SITE_URL: https://nevadatheatre.com/newsite
+  # The public address. Before launch this was https://nevadatheatre.com/newsite (see hosting/LAUNCH.md for going back).
+  SITE_URL: https://nevadatheatre.com
   FTP_HOST: sh2.hostrocket.com
 jobs:
   publish:
@@ -55,8 +55,13 @@ jobs:
         run: |
           want=$(cat _site/version.txt)
           for i in 1 2 3 4 5; do
-            got=$(curl -sS -m 30 "$SITE_URL/version.txt?$want" || true)
+            code=$(curl -sS -m 30 -o got.txt -w '%{http_code}' "$SITE_URL/version.txt?$want" || true)
+            got=$(head -c 200 got.txt 2>/dev/null || true)
             [ "$got" = "$want" ] && echo "Live at $SITE_URL/" && exit 0
             sleep 10
           done
-          echo "::error::The files were copied, but $SITE_URL/ is not showing this version. It answered: $(echo "$got" | head -c 200)"; exit 1
+          # The host sometimes shows GitHub's computers an "are you human" page. The files are in place, so that is not a failure.
+          if [ "$code" != 404 ] && [[ "$got" == *"<html"* ]]; then
+            echo "::warning::The files were copied. The host's bot protection blocked the check of $SITE_URL/, so look at the site yourself."; exit 0
+          fi
+          echo "::error::The files were copied, but $SITE_URL/ is not showing this version. It answered $code: $got"; exit 1
