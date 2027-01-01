@@ -44,8 +44,28 @@ PAGES = {  # page file -> (title, description)
     "gallery.html": ("Photo Gallery & Mural · Nevada Theatre, Nevada City, CA", "Photos of the renovated Nevada Theatre interior and the auditorium mural by Sarah Coleman."),
     "contact.html": ("Contact & Theatre Rental · Nevada Theatre, Nevada City, CA", "Contact the Nevada Theatre at 401 Broad Street, Nevada City, CA. Phone, email, office hours, rental inquiries and donations."),
 }
-SKIP = {"tools", ".github", ".git", "README.md", "_site", "event.html"}
-TEST_HOST = re.compile(r"^https?://([^/]+\.github\.io|localhost|127\.)", re.I)  # addresses search engines should ignore
+SKIP = {"tools", "hosting", ".github", ".git", "README.md", "_site", "event.html"}
+LIVE = re.compile(r"^https://nevadatheatre\.com$", re.I)  # the only address search engines should list; any other, or a folder inside it, is a test copy
+HOST_RULES = r"""# Made by tools/build.py for the theatre's web host. Changes made here are overwritten on the next publish.
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 {base}404.html
+# Having its own (empty) rules keeps WordPress's rules, one folder up, out of this folder
+RewriteEngine On
+<Files ".publish-manifest.json">
+  Require all denied
+</Files>
+<IfModule mod_expires.c>
+  ExpiresActive Off
+</IfModule>
+<IfModule mod_headers.c>
+  # Edits show right away; pictures whose address changes with their content are kept for a year
+  Header set Cache-Control "no-cache"
+  <FilesMatch "-[0-9a-f]{{8}}(-[0-9]+)?\.(webp|jpg)$">
+    Header set Cache-Control "public, max-age=31536000"
+  </FilesMatch>
+{test}</IfModule>
+"""
 esc = lambda s: html.escape(str(s or ""), quote=True)
 
 
@@ -295,11 +315,12 @@ def main():
                      f'<meta http-equiv="refresh" content="0; url={esc(site)}/{esc(new)}"></head><body><a href="{esc(site)}/{esc(new)}">Continue</a></body></html>\n')
     for p in out.rglob("*.html"):
         if "admin" not in p.relative_to(out).parts: p.write_text(small_pictures(p.read_text(), pics))
-    if TEST_HOST.search(site):  # test address: keep every page out of search results until the real domain is in use
+    if not LIVE.search(site):  # test address: keep every page out of search results until the real domain is in use
         for p in out.rglob("*.html"):
             t = p.read_text()
             if 'name="robots"' not in t: p.write_text(re.sub(r"(<meta charset=[^>]*>)", r'\1<meta name="robots" content="noindex">', t, count=1))
     (out / ".nojekyll").write_text("")
+    (out / ".htaccess").write_text(HOST_RULES.format(base=base, test="" if LIVE.search(site) else '  Header set X-Robots-Tag "noindex"\n'))  # read by HostRocket, ignored by GitHub Pages
     print(f"Built {len(events)} event pages, {len(urls)} sitemap URLs -> {out}")
 
 if __name__ == "__main__":

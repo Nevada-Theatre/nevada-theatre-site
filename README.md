@@ -100,6 +100,8 @@ Page views are counted by [GoatCounter](https://www.goatcounter.com), which is f
 - `sitemap.xml`, `robots.txt` and a 404 page
 - redirects from old addresses, listed in `data/redirects.json` (add a line there if a page ever moves)
 
-While the site is at its github.io test address, every page is marked `noindex` so it can't compete with the live site in Google. That lifts by itself once the real domain is set.
+Every page is marked `noindex` unless the site is built for exactly `https://nevadatheatre.com`, so test copies can't compete with the live site in Google.
+
+`.github/workflows/hostrocket.yml` also copies the site to the theatre's web host, HostRocket. Setup, launch and how to go back: [hosting/LAUNCH.md](hosting/LAUNCH.md).
 
 The site's address is picked up from the Pages settings, so nothing changes in the code when the domain is switched. To try a build locally: `python3 tools/build.py --out _site --url http://localhost:8000` then `python3 -m http.server -d _site`.

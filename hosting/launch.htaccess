@@ -1,0 +1,25 @@
+# Nevada Theatre: shows the new website, kept in the "newsite" folder, at nevadatheatre.com.
+# This file replaces public_html/.htaccess on launch day. WordPress stays in place, switched off.
+# To go back to WordPress, put the old .htaccess back. See hosting/LAUNCH.md.
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /newsite/404.html
+RewriteEngine On
+
+# One address for every page: https, without www
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ https://nevadatheatre.com%{REQUEST_URI} [R=301,L]
+
+# Left alone: security certificate renewal, pictures that old newsletters link to, and the new site's own folder
+RewriteRule ^\.well-known/ - [L]
+RewriteRule ^wp-content/uploads/.+\.(jpe?g|png|gif|webp|svg|pdf)$ - [L,NC]
+RewriteRule ^newsite/ - [L]
+
+# A folder typed without its last slash, such as /admin
+RewriteCond %{DOCUMENT_ROOT}/newsite/$1 -d
+RewriteRule ^(.*[^/])$ https://nevadatheatre.com/$1/ [R=301,L]
+
+# Everything else comes from the new site
+RewriteRule ^(.*)$ /newsite/$1 [L]
