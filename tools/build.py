@@ -81,6 +81,20 @@ def full_title(e):
 def when(p):
     return datetime.datetime.fromisoformat(f"{p['date']}T{p.get('time') or '00:00'}").replace(tzinfo=TZ)
 
+def ends(p):
+    """When a performance finishes, or None. An end at or before the start is after midnight."""
+    if not p.get("end"): return None
+    start, end = when(p), when({**p, "time": p["end"]})
+    return end if end > start else (end + datetime.timedelta(days=1))
+
+def times(p):
+    return nice(when(p))[1] + (f" – {nice(ends(p))[1]}" if p.get("end") else "")
+
+def performer(name):
+    """A name from an event's "performers" list; "(group)" after it marks a band, choir or company."""
+    band = re.sub(r"\s*\(group\)\s*$", "", name, flags=re.I)
+    return {"@type": "PerformingGroup" if band != name else "Person", "name": band.strip()}
+
 def nice(dt):
     t = dt.strftime("%-I:%M %p").replace(":00", "")
     return dt.strftime("%a, %b %-d, %Y"), t
@@ -179,6 +193,8 @@ def event_schema(e, perfs, url, site, card):
                 "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
                 "location": place(e["venue"]) if (e.get("venue") or {}).get("name") else VENUE, "url": url, "description": desc,
                 "image": [absolute(x, site) for x in (card, e["image"]) if x] if e.get("image") else [absolute(DEFAULT_IMAGE, site)]}
+        if ends(p): item["endDate"] = ends(p).isoformat()
+        if e.get("performers"): item["performer"] = [performer(n) for n in e["performers"]]
         org = e.get("organizer") or {}
         if org.get("name"):
             item["organizer"] = {"@type": "Organization", "name": org["name"], **({"url": org["website"]} if org.get("website") else {})}
@@ -225,7 +241,7 @@ def event_page(template, e, site, card=None):
     image = absolute(card or e.get("image") or DEFAULT_IMAGE, site)
     share = {"alt": f"{e['title']} poster", "sized": bool(card)} if e.get("image") else {}
     org = e.get("organizer") or {}
-    rows = "".join(f'<li><span>{nice(when(p))[0]}{"<br><small class=muted>" + esc(p["note"]) + "</small>" if p.get("note") else ""}</span><b>{nice(when(p))[1]}</b></li>' for p in perfs)
+    rows = "".join(f'<li><span>{nice(when(p))[0]}{"<br><small class=muted>" + esc(p["note"]) + "</small>" if p.get("note") else ""}</span><b>{times(p)}</b></li>' for p in perfs)
     body = (f'<div><img src="{esc(e.get("image") or FALLBACK_IMAGE)}" alt="{esc(e["title"] + " poster" if e.get("image") else NAME)}" sizes="(max-width:860px) calc(100vw - 40px), 860px" style="margin-bottom:24px;width:100%">'
             f'{f"<p><b>{esc(run)}</b></p>" if run else ""}' + "".join(f"<p>{esc(p)}</p>" for p in paragraphs(e)) +
             (f'<p>Get your tickets <a href="{esc(e["tickets"])}"><b>HERE</b></a>.</p>' if e.get("tickets") else "") + "</div><aside>" +

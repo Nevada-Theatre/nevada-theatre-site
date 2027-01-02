@@ -26,9 +26,10 @@ Everything event-related lives in `data/events.json`. A multi-day run is **one**
   "description": ["Paragraph 1", "Paragraph 2"],
   "tickets": "https://…",
   "price": "$25 / $20 members",
+  "performers": ["Jane Doe", "The Example Band (group)"],   // optional, for Google; "(group)" marks a band or company
   "organizer": { "name": "", "phone": "", "email": "", "website": "", "logo": "" },   // copy from data/organizers.json
   "performances": [
-    { "date": "2027-01-08", "time": "19:30" },
+    { "date": "2027-01-08", "time": "19:30", "end": "21:30" },   // end is optional; only when the theatre or presenter states it
     { "date": "2027-01-10", "time": "14:00", "note": "Matinee" }
   ]
 }
