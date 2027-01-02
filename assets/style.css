@@ -347,7 +347,8 @@ section.black h2,section.black h3{color:#fff}
 .visit h3{font-size:1.15rem;margin:30px 0 6px;color:var(--gold)}
 .visit p{margin:0}
 .contact .lead{font-size:1.15rem;line-height:1.6}
-.visit img{width:100%;border-radius:4px}
+.visit figure{margin:0}.visit img{width:100%;border-radius:4px}
+.visit figcaption{margin-top:8px;font-size:.8rem;color:var(--dim)}.visit figcaption a{color:inherit}
 .hours{margin:0;max-width:360px}
 .hours div{display:flex;justify-content:space-between;gap:20px;padding:7px 0;border-bottom:1px solid var(--edge)}
 .hours dd{margin:0}
