@@ -13,7 +13,7 @@ From data/events.json it makes, with no extra input:
 
 Usage: python3 tools/build.py --out _site --url https://nevadatheatre.com
 """
-import argparse, datetime, hashlib, html, json, pathlib, re, shutil
+import argparse, datetime, hashlib, html, json, math, pathlib, re, shutil
 from zoneinfo import ZoneInfo
 try: from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 except ImportError: Image = None  # shows then share their plain poster
@@ -36,7 +36,6 @@ VENUE = place(DEFAULT_VENUE, "PerformingArtsTheater")
 venue_of = lambda e: e["venue"] if (e.get("venue") or {}).get("name") else DEFAULT_VENUE
 venue_line = lambda v: ", ".join(x for x in [v.get("street"), ", ".join(y for y in [v.get("city"), " ".join(z for z in [v.get("region"), v.get("postalCode")] if z)] if y)] if x)
 DEFAULT_IMAGE = "assets/share.jpg"  # share picture for pages and for events with no poster
-FALLBACK_IMAGE = "assets/event-fallback.svg"  # shown on the page for an event with no poster
 PAGES = {  # page file -> (title, description)
     "index.html": ("Nevada Theatre · Live Theatre, Music & Film in Nevada City, CA", "The Nevada Theatre is the oldest continuously operated theatre venue on the West Coast. Live theatre, music, film and events in downtown Nevada City, California."),
     "events.html": ("Upcoming Events & Tickets · Nevada Theatre, Nevada City, CA", "Every upcoming show, concert, film and performance at the Nevada Theatre in Nevada City, California, with dates, times and tickets."),
@@ -230,7 +229,61 @@ def set_head(page, tags):
     page = re.sub(r'<meta (?:name="description"|property="og:[^"]+")[^>]*>\s*', "", page)
     return page.replace("</head>", tags + "</head>", 1)
 
-def event_page(template, e, site, card=None):
+CAL_ICON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'
+HALL = "assets/wp/2022/02/AkimAginsky21-1303.jpg"  # behind a show that has no poster
+
+def event_body(e, perfs, pics):
+    """The finished event page. site.js (PAGES.event) draws the same markup again with today's date in mind: keep the two alike, or the page jumps as it loads."""
+    now = datetime.datetime.now(TZ).date()
+    left = [p for p in perfs if when(p).date() >= now]
+    gone, ps = not left, left or perfs
+    one, many, org = len(ps) == 1, len(ps) > 6, e.get("organizer") or {}
+    year = lambda d: "" if d.year == now.year else f", {d.year}"
+    day = lambda p: when(p).strftime("%A, %B %-d") + year(when(p))
+    time = lambda p: times(p).lower()
+    note = lambda p: f'<span>{esc(p["note"])}</span>' if p.get("note") else ""
+    save = lambda p, words="": "" if gone else f'<button type="button">{words or CAL_ICON}</button>'
+    def span():
+        a, b = when(ps[0]), when(ps[-1])
+        return a.strftime("%B %-d") + ("" if a.date() == b.date() else f" – {b.day}" if a.month == b.month else b.strftime(" – %B %-d"))
+    if not ps: dates = ""
+    elif one: dates = f'<p class="bill-date">{day(ps[0])}</p><p class="bill-time">{time(ps[0])}{note(ps[0])}</p>'
+    elif many: dates = f'<p class="bill-date">{esc(e.get("runLabel") or span())}</p><p class="bill-time">{len(ps)} showings' + ("" if gone else f", the next on {day(ps[0])} at {time(ps[0])}") + "</p>"
+    else: dates = f'<p class="bill-date">{span()}</p><ul class="dates">' + "".join(f'<li><b>{when(p).strftime("%a, %b %-d")}{year(when(p))}</b><div>{time(p)}{note(p)}</div>{save(p)}</li>' for p in ps) + "</ul>"
+    sell = bool(e.get("tickets")) and not gone
+    host = re.match(r"https?://(?:www\.)?([^/?#:]+)", e.get("tickets") or "", re.I)
+    price = "".join(f"<span>{esc(x)}</span>" for x in (e.get("price") or "").split(" / ") if x)
+    if e.get("image"):
+        src, pic = esc(e["image"]), pics.get(e["image"])
+        r = pic[0] / pic[1] if pic else 1
+        fit = f' sizes="(max-width:860px) {math.ceil(300 * r)}px, {math.ceil(min(500, pic[0] * 1.25, 600 * r))}px" style="--w:{pic[0]};--r:{r:.4f}"' if pic else ' class="raw"'
+        back = f'<img class="bill-glow" src="{src}" sizes="160px" alt="">'
+        art = f'<button type="button" class="bill-poster" data-poster="{src}" data-title="{esc(e["title"])}" aria-label="Enlarge poster: {esc(e["title"])}"><img src="{src}"{fit} fetchpriority="high" alt="{esc(e["title"])} poster"></button>'
+    else: back, art = f'<img class="house-photo" src="{HALL}" sizes="(max-width:767px) 100vw, 75vw" alt="">', ""
+    acts = (f'<a class="tix" href="{esc(e["tickets"])}" target="_blank" rel="noopener" aria-label="Tickets: {esc(e["title"])}">Tickets</a>' if sell else '<a class="tix" href="calendar.html">See what\'s coming up</a>' if gone else "") + \
+           (f'<a href="events/{esc(e["id"])}/#showings">See every showing</a>' if many else save(ps[0], "Add to my calendar") if one else "") + '<button type="button" class="share">Share</button>'
+    out = (f'<div class="bill{"" if e.get("image") else " plain"}">{back}<div class="wrap"><div class="bill-info"><a class="back" href="events.html">All events</a>' +
+           (f'<p class="by">{esc(re.sub("Presents$", "presents", e["presenter"]))}</p>' if e.get("presenter") else "") +
+           f'<h1{" class=long" if len(e["title"]) > 26 else ""}>{esc(e["title"])}</h1>' + (f'<p class="sum">{esc(e["summary"])}</p>' if e.get("summary") else "") + dates +
+           ('<p class="bill-gone">This show has passed.</p>' if gone else "") + (f'<p class="price">{price}</p>' if price and not gone else "") +
+           f'<div class="cal-acts">{acts}</div>' + (f'<p class="host">Tickets are sold at {esc(host.group(1))}</p>' if sell and host else "") + f"</div>{art}</div></div>")
+    if many:
+        days = {}
+        for p in ps: days.setdefault(p["date"], []).append(p)
+        out += '<section class="showings" id="showings"><div class="wrap"><h2>Every showing</h2><div class="days">' + "".join(
+            f'<div><h3>{when(d[0]).strftime("%A")}<b>{when(d[0]).strftime("%B %-d")}</b></h3><ul>' + "".join(f"<li><div><b>{time(p)}</b>{note(p)}</div>{save(p)}</li>" for p in d) + "</ul></div>" for d in days.values()) + "</div></div></section>"
+    text = [t for t in paragraphs({"description": e.get("description")}) if t != e.get("summary")]
+    if text or org.get("name"):
+        out += '<section class="about"><div class="wrap">'
+        if text: out += f'<div class="story"><h2>About the {"film" if e.get("series") == "onyx-downtown" else "show"}</h2>' + "".join(f"<p>{esc(t)}</p>" for t in text) + "</div>"
+        if org.get("name"):
+            out += ('<div class="from"><h2>Presented by</h2>' + (f'<img src="{esc(org["logo"])}" width="83" height="83" alt="" loading="lazy">' if org.get("logo") else "") + f'<p><b>{esc(org["name"])}</b>' +
+                    (f'<a href="tel:{re.sub(chr(92) + "D", "", org["phone"])}">{esc(org["phone"])}</a>' if org.get("phone") else "") + (f'<a href="mailto:{esc(org["email"])}">{esc(org["email"])}</a>' if org.get("email") else "") +
+                    (f'<a href="{esc(org["website"])}" target="_blank" rel="noopener">Website</a>' if org.get("website") else "") + "</p></div>")
+        out += "</div></section>"
+    return out
+
+def event_page(template, e, site, card=None, pics=None):
     perfs = sorted(e.get("performances") or [], key=lambda p: (p["date"], p.get("time", "")))
     url = f"{site}/events/{e['id']}/"
     v = venue_of(e)
@@ -240,23 +293,18 @@ def event_page(template, e, site, card=None):
     desc = desc if len(desc) <= 160 else desc[:157].rsplit(" ", 1)[0] + "…"
     image = absolute(card or e.get("image") or DEFAULT_IMAGE, site)
     share = {"alt": f"{e['title']} poster", "sized": bool(card)} if e.get("image") else {}
-    org = e.get("organizer") or {}
-    rows = "".join(f'<li><span>{nice(when(p))[0]}{"<br><small class=muted>" + esc(p["note"]) + "</small>" if p.get("note") else ""}</span><b>{times(p)}</b></li>' for p in perfs)
-    body = (f'<div><img src="{esc(e.get("image") or FALLBACK_IMAGE)}" alt="{esc(e["title"] + " poster" if e.get("image") else NAME)}" sizes="(max-width:860px) calc(100vw - 40px), 860px" style="margin-bottom:24px;width:100%">'
-            f'{f"<p><b>{esc(run)}</b></p>" if run else ""}' + "".join(f"<p>{esc(p)}</p>" for p in paragraphs(e)) +
-            (f'<p>Get your tickets <a href="{esc(e["tickets"])}"><b>HERE</b></a>.</p>' if e.get("tickets") else "") + "</div><aside>" +
-            (f'<div class="box"><a class="btn-tix" href="{esc(e["tickets"])}">Tickets</a>{f"<p><b>Cost:</b> {esc(e["price"])}</p>" if e.get("price") else ""}</div>' if e.get("tickets") or e.get("price") else "") +
-            f'<div class="box"><h2>{"All performances" if len(perfs) > 1 else "Date and time"}</h2><ul class="perf">{rows}</ul></div>'
-            f'<div class="box"><h2>Location</h2><p style="margin:0;font-size:.85rem">{esc(venue_of(e)["name"])}<br>{esc(venue_line(venue_of(e)))}</p></div>' +
-            (f'<div class="box"><h2>Organizer</h2><p style="margin:0;font-size:.85rem"><b>{esc(org["name"])}</b></p></div>' if org.get("name") else "") + "</aside>")
+    body = event_body(e, perfs, pics or {})
     page = template.replace('<meta name="robots" content="noindex">\n', "")
     page = set_head(page, head_tags(title, desc, url, image, ld(event_schema(e, perfs, url, site, card)), **share))
     page = page.replace("<head>", '<head><base href="../../">', 1)
     page = page.replace('<body data-page="event">', f'<body data-page="event" data-event-id="{esc(e["id"])}">', 1)
-    page = page.replace('<span id="ev-crumb"></span>', f'<span id="ev-crumb">{esc(e["title"])}</span>')
-    page = re.sub(r'(<h1 id="ev-title"[^>]*>).*?</h1>', lambda m: m.group(1) + esc(full_title(e)) + "</h1>", page)
-    page = page.replace('<div class="detail" id="detail"></div>', f'<div class="detail" id="detail">{body}</div>')
-    assert f'id="detail">{body[:20]}' in page, "event.html template changed; update tools/build.py"
+    blank = '<div id="detail"><div class="bill"><div class="wrap"><h1>Loading…</h1></div></div></div>'
+    assert blank in page, "event.html template changed; update tools/build.py"
+    page = page.replace(blank, f'<div id="detail">{body}</div>')
+    if v is not DEFAULT_VENUE:  # a show somewhere else: its own address, and nothing about parking or access at the theatre
+        page = re.sub(r'(<dd id="ev-where">).*?</dd>', lambda m: f"{m.group(1)}{esc(v['name'])}, {esc(venue_line(v))}.</dd>", page)
+        page = re.sub(r'\s*<(div|figure) class="ours">.*?</\1>', "", page, flags=re.S)
+    if not any(when(p).date() >= datetime.datetime.now(TZ).date() for p in perfs): page = page.replace('class="plan" id="visit"', 'class="plan" id="visit" hidden')
     return page
 
 def main():
@@ -279,14 +327,15 @@ def main():
     upcoming = lambda e: any(when(p).date() >= today for p in e.get("performances") or [])
 
     # per-event pages (event.html?id= keeps working as a fallback and is marked noindex)
+    pics = make_pictures(out)
     template = (ROOT / "event.html").read_text()
     shutil.copy2(ROOT / "event.html", out / "event.html")
     for e in events:
         d = out / "events" / e["id"]; d.mkdir(parents=True)
-        (d / "index.html").write_text(event_page(template, e, site, share_card(e, out)))
+        (d / "index.html").write_text(event_page(template, e, site, share_card(e, out), pics))
     js = out / "assets" / "site.js"
     src = js.read_text(); assert "const PRETTY_EVENT_URLS = false;" in src
-    pics = make_pictures(out); assert "const PICS = {};" in src
+    assert "const PICS = {};" in src
     js.write_text(src.replace("const PRETTY_EVENT_URLS = false;", "const PRETTY_EVENT_URLS = true;", 1).replace("const PICS = {};", f"const PICS = {json.dumps(pics, separators=(',', ':'))};", 1))
 
     # head tags on the main pages; plain links to every upcoming show, which the page scripts then replace
