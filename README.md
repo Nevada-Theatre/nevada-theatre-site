@@ -56,7 +56,7 @@ Events have **no venue field**. Every event is at the default venue in `data/ven
 - **Pictures still on the old WordPress site** (header logo, home page photos, gallery, organizer logos, older posters): before WordPress is switched off, run Actions → **Copy images from WordPress** once. It downloads each one into `assets/wp/`, rewrites the addresses in the pages and data files, and republishes. It lists anything it could not copy and can be run again. `python3 tools/import_wp_images.py --dry-run` shows the list.
 
 ## Look and motion
-The layout and movement follow the original WordPress site: white header over the home photo, dropdown menus, the event slider (moves every 6 seconds; pauses under the mouse), hill-shaped section edges, logos that fade in, gallery tiles that swing up, and the slide-in phone menu. It is all in `assets/site.js` and `assets/style.css`, with no libraries. Visitors whose device asks for reduced motion see none of it. The film's YouTube id and the PayPal account are at the top of `assets/site.js`.
+The layout and movement follow the original WordPress site: white header over the home photo, dropdown menus, the event slider (one slide per show, moves every 7 seconds; pauses under the mouse), hill-shaped section edges, logos that fade in, gallery tiles that swing up, and the slide-in phone menu. It is all in `assets/site.js` and `assets/style.css`, with no libraries. Visitors whose device asks for reduced motion see none of it. The film's YouTube id and the PayPal account are at the top of `assets/site.js`.
 
 The events lists show 10 at a time and the Onyx Downtown and National Theatre Live posters 6 at a time, with a **Load More** button. Change the numbers at `LIST_STEP` and `POSTER_STEP` in `assets/site.js`.
 
