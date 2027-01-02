@@ -209,6 +209,7 @@ const seriesLabel = e => (SITE.series[e.series] || SITE.series["nevada-theatre"]
 const PRETTY_EVENT_URLS = false; // the publish step (tools/build.py) switches this on: each show then has its own page at events/<id>/
 const evUrl = e => PRETTY_EVENT_URLS ? `events/${encodeURIComponent(e.id)}/` : `event.html?id=${encodeURIComponent(e.id)}`;
 const FALLBACK_IMG = "assets/event-fallback.svg"; // shown for an event that has no poster yet
+const HALL = "assets/wp/2022/02/AkimAginsky21-1303.jpg"; // the murals and the red seats, behind an event page that has no poster
 const evImg = e => e.image || FALLBACK_IMG;
 const excerpt = e => { const t = (e.runLabel ? e.runLabel + " " : "") + (Array.isArray(e.description) ? e.description.join(" ") : (e.description || e.summary || "")); return t.length > 230 ? t.slice(0, 230).replace(/\s+\S*$/, "") + " […]" : t; };
 const upcomingRows = (evs) => { const r = []; evs.forEach(e => upcomingPerfs(e).forEach(p => r.push({ e, p }))); return r.sort((a, b) => a.p.at - b.p.at); };
@@ -239,12 +240,12 @@ function erow({ e, p }) { // list row: one per performance
       ${e.tickets ? `<a class="btn" style="margin-top:6px;text-align:center" href="${esc(e.tickets)}" aria-label="Tickets: ${esc(e.title)}" target="_blank" rel="noopener">Tickets</a>` : ""}</div>
     <div class="foot"><a class="btn small" href="${evUrl(e)}" aria-label="View Detail: ${esc(e.title)}">View Detail</a></div></article>`;
 }
-function film(e) { // Onyx Downtown and National Theatre Live: a movie poster with its title and showtimes underneath
+function film(e, mixed) { // a poster with its title and showtimes underneath. mixed: a row that also holds wide posters, which sit over a blurred copy of themselves
   const ps = upcomingPerfs(e), times = ps.slice(0, 3).map(p => `<span>${p.at.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}, ${fmtTime(p.at).toLowerCase().replace(" ", "&nbsp;")}</span>`).join("");
-  return `<li class="film-card"><a href="${evUrl(e)}"><span class="pic"><img ${picSet(evImg(e), "(max-width:767px) 44vw, 220px")} alt="" loading="lazy"></span><span class="t">${times}${ps.length > 3 ? `<span>and ${ps.length - 3} more</span>` : ""}</span><h3>${esc(e.title)}</h3></a>${e.tickets ? `<a class="get" href="${esc(e.tickets)}" target="_blank" rel="noopener" aria-label="Tickets: ${esc(e.title)}">Tickets</a>` : ""}</li>`;
+  return `<li class="film-card"><a href="${evUrl(e)}"><span class="pic">${mixed ? poster(evImg(e), "220px", 330) : `<img ${picSet(evImg(e), "(max-width:767px) 44vw, 220px")} alt="" loading="lazy">`}</span><span class="t">${times}${ps.length > 3 ? `<span>and ${ps.length - 3} more</span>` : ""}</span><h3>${esc(e.title)}</h3></a>${e.tickets ? `<a class="get" href="${esc(e.tickets)}" target="_blank" rel="noopener" aria-label="Tickets: ${esc(e.title)}">Tickets</a>` : ""}</li>`;
 }
-function shelf(el, cards) { // one row of posters that slides sideways: swipe it, or use the arrows
-  const arrow = d => `<button type="button" class="turn" data-d="${d}" aria-label="${d < 0 ? "Earlier" : "Later"} films"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? "M15 4l-8 8 8 8" : "M9 4l8 8-8 8"}"/></svg></button>`;
+function shelf(el, cards, what = "films") { // one row of posters that slides sideways: swipe it, or use the arrows
+  const arrow = d => `<button type="button" class="turn" data-d="${d}" aria-label="${d < 0 ? "Earlier" : "Later"} ${what}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? "M15 4l-8 8 8 8" : "M9 4l8 8-8 8"}"/></svg></button>`;
   const box = document.createElement("template"); box.innerHTML = `<ul class="films">${cards.join("")}</ul><div class="films-nav">${arrow(-1)}${arrow(1)}</div>`; // a template fetches nothing
   if ("IntersectionObserver" in window) { // fetch each poster shortly before it is seen; the browser's own lazy loading starts a few screens too early
     const io = new IntersectionObserver(es => es.forEach(({ target: m, isIntersecting }) => { if (isIntersecting) { io.unobserve(m); m.srcset = m.dataset.srcset; m.src = m.dataset.src; } }), { rootMargin: "500px 300px" });
@@ -274,6 +275,20 @@ function loadMore(el, items, step, render) {
   };
   draw(0);
 }
+
+function ics(e, p) { // a calendar file for one performance, for any calendar app
+  const t = s => s.replace(/([\\;,])/g, "\\$1").replace(/\n/g, "\\n"), v = venueOf(e), end = p.end ? toDate(p.date, p.end) : new Date(p.at.getTime() + 72e5);
+  if (end < p.at) end.setDate(end.getDate() + 1); // runs past midnight
+  const z = n => String(n).padStart(2, "0"), at = d => `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}T${z(d.getHours())}${z(d.getMinutes())}00`;
+  const rule = (name, from, to, start, by) => [`BEGIN:${name}`, `TZOFFSETFROM:${from}`, `TZOFFSETTO:${to}`, `DTSTART:${start}`, `RRULE:FREQ=YEARLY;${by}`, `END:${name}`];
+  const url = new URL(evUrl(e), document.baseURI).href;
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Nevada Theatre//Calendar//EN", "BEGIN:VTIMEZONE", "TZID:America/Los_Angeles",
+    ...rule("DAYLIGHT", "-0800", "-0700", "20070311T020000", "BYMONTH=3;BYDAY=2SU"), ...rule("STANDARD", "-0700", "-0800", "20071104T020000", "BYMONTH=11;BYDAY=1SU"), "END:VTIMEZONE",
+    "BEGIN:VEVENT", `UID:${e.id}-${p.date}-${p.time.replace(":", "")}@nevadatheatre.com`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, "")}`,
+    `DTSTART;TZID=America/Los_Angeles:${at(p.at)}`, `DTEND;TZID=America/Los_Angeles:${at(end)}`, `SUMMARY:${t(e.title)}`, `LOCATION:${t(`${v.name}, ${venueLine(v)}`)}`,
+    `DESCRIPTION:${t([p.note, p.end ? "" : "The end time is a guess.", url].filter(Boolean).join("\n"))}`, "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
+}
+const saveIcs = (e, k) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics(e, e.performances[k])], { type: "text/calendar" })); a.download = e.id + ".ics"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); };
 
 /* ---------- pages ---------- */
 const PAGES = {
@@ -360,18 +375,6 @@ const PAGES = {
     const wanted = () => all.filter(e => series === "all" || e.series === series);
     const times = ps => ps.length > 2 ? `${ps.length} showings from ${clock(ps[0])}` : ps.map(clock).join(" &amp; ");
 
-    const ics = (e, p) => { // a calendar file for one performance, for any calendar app
-      const t = s => s.replace(/([\\;,])/g, "\\$1").replace(/\n/g, "\\n"), v = venueOf(e), end = p.end ? toDate(p.date, p.end) : new Date(p.at.getTime() + 72e5);
-      if (end < p.at) end.setDate(end.getDate() + 1); // runs past midnight
-      const z = n => String(n).padStart(2, "0"), at = d => `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}T${z(d.getHours())}${z(d.getMinutes())}00`;
-      const rule = (name, from, to, start, by) => [`BEGIN:${name}`, `TZOFFSETFROM:${from}`, `TZOFFSETTO:${to}`, `DTSTART:${start}`, `RRULE:FREQ=YEARLY;${by}`, `END:${name}`];
-      const url = new URL(evUrl(e), document.baseURI).href;
-      return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Nevada Theatre//Calendar//EN", "BEGIN:VTIMEZONE", "TZID:America/Los_Angeles",
-        ...rule("DAYLIGHT", "-0800", "-0700", "20070311T020000", "BYMONTH=3;BYDAY=2SU"), ...rule("STANDARD", "-0700", "-0800", "20071104T020000", "BYMONTH=11;BYDAY=1SU"), "END:VTIMEZONE",
-        "BEGIN:VEVENT", `UID:${e.id}-${p.date}-${p.time.replace(":", "")}@nevadatheatre.com`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, "")}`,
-        `DTSTART;TZID=America/Los_Angeles:${at(p.at)}`, `DTEND;TZID=America/Los_Angeles:${at(end)}`, `SUMMARY:${t(e.title)}`, `LOCATION:${t(`${v.name}, ${venueLine(v)}`)}`,
-        `DESCRIPTION:${t([p.note, p.end ? "" : "The end time is a guess.", url].filter(Boolean).join("\n"))}`, "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
-    };
     const acts = (e, perfs, full) => `<div class="cal-acts">${e.tickets && !perfs.every(over) ? `<a class="tix" href="${esc(e.tickets)}" target="_blank" rel="noopener" aria-label="Tickets: ${esc(e.title)}">Tickets</a>` : ""}${full ? `<a href="${evUrl(e)}" aria-label="Show details: ${esc(e.title)}">Show details</a>${perfs.filter(p => !over(p)).map((p, k, a) => `<button type="button" data-ics="${esc(e.id)}" data-k="${e.performances.indexOf(p)}">Add ${a.length > 1 ? clock(p) + " " : ""}to my calendar</button>`).join("")}` : ""}</div>`;
     const pic = (e, sizes) => enlarge(e, "pic", `<img ${picSet(evImg(e), sizes)} alt="" loading="lazy">`);
 
@@ -449,7 +452,7 @@ const PAGES = {
       else if ("clear" in d) { find.value = ""; draw(); find.focus(); }
       else if (d.day) show(open === d.day ? null : d.day, true);
       else if (b.matches(".x")) show(null, true);
-      else if (d.ics) { const e = all.find(e => e.id === d.ics), a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics(e, e.performances[+d.k])], { type: "text/calendar" })); a.download = e.id + ".ics"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); }
+      else if (d.ics) saveIcs(all.find(e => e.id === d.ics), +d.k);
     });
     cal.addEventListener("keydown", ev => { if (ev.key === "Escape" && open) show(null, true); });
     addEventListener("hashchange", () => { if (/^#\d{4}-(0[1-9]|1[0-2])$/.test(location.hash) && location.hash.slice(1) !== key(month)) go(toDate(location.hash.slice(1) + "-01")); });
@@ -459,33 +462,67 @@ const PAGES = {
     draw();
   },
 
-  async event() {
+  async event() { // tools/build.py writes the same markup into each published page, so nothing jumps when this redraws it with today's date in mind
     const id = document.body.dataset.eventId || new URLSearchParams(location.search).get("id");
-    const e = (await loadEvents()).find(x => x.id === id);
-    const el = document.getElementById("detail");
-    if (!e) { el.innerHTML = `<div class="empty">Sorry, we couldn't find that event. <a href="events.html">See all events</a>.</div>`; return; }
+    const all = await loadEvents(), e = all.find(x => x.id === id), el = document.getElementById("detail"), visit = document.getElementById("visit"), more = document.getElementById("more");
+    if (!e) { visit.hidden = true; el.innerHTML = `<div class="bill"><div class="wrap"><div class="bill-info"><h1>We couldn't find that show</h1><div class="cal-acts"><a class="tix" href="events.html">See all events</a></div></div></div></div>`; return; }
     if (!document.body.dataset.eventId) document.title = `${e.title} · Nevada Theatre`; // a published event page already has its full title
-    document.getElementById("ev-title").textContent = (e.presenter ? e.presenter.replace(/Presents$/i, "presents").replace(/presents presents$/i,"presents") + " " : "") + e.title;
-    document.getElementById("ev-crumb").textContent = e.title;
-    const now = today0(), o = e.organizer || {}, next = upcomingPerfs(e)[0];
-    const when = next || e.performances[e.performances.length - 1];
-    el.innerHTML = `${when ? `<div class="datebar"><div>${ICON.cal}<p><b>${next ? (e.performances.length > 1 ? "Next show" : "Date") : "Date"}</b>${fmtDate(when.at)}${next ? "" : '<em>This event has passed</em>'}</p></div><div>${ICON.clock}<p><b>Time</b>${fmtSpan(when)}${when.note ? `<br><small>${esc(when.note)}</small>` : ""}</p></div></div>` : ""}
-      <div>
-        ${enlarge(e, "show-poster", `<img ${picSet(evImg(e), "(max-width:860px) calc(100vw - 40px), 860px")} fetchpriority="high" alt="${e.image ? esc(e.title) + " poster" : "Nevada Theatre"}" style="width:100%">`)}
-        <div class="box story">${(e.categories || []).length ? `<div class="tags">${e.categories.map(c => `<span class="tag">${esc(c)}</span>`).join("")}</div>` : ""}
-        ${e.runLabel ? `<p><b>${esc(e.runLabel)}</b></p>` : ""}
-        ${(Array.isArray(e.description) ? e.description : [e.description || e.summary || ""]).map(p => `<p>${esc(p)}</p>`).join("")}
-        ${e.tickets ? `<p>Get your tickets <a href="${esc(e.tickets)}" target="_blank" rel="noopener"><b>HERE</b></a>.</p>` : ""}</div>
-      </div>
-      <aside>
-        ${e.tickets || e.price ? `<div class="box">${e.tickets ? `<a class="btn-tix" href="${esc(e.tickets)}" target="_blank" rel="noopener">Tickets</a>` : ""}${e.price ? `<p style="margin:0"><b>Cost:</b> ${esc(e.price)}</p>` : ""}</div>` : ""}
-        ${e.performances.length > 1 ? `<div class="box"><h2>All performances</h2><ul class="perf">${e.performances.map(p => `<li class="${p.at < now ? "past" : ""}"><span>${fmtDate(p.at)}${p.note ? `<br><small class="muted">${esc(p.note)}</small>` : ""}</span><b>${fmtSpan(p)}</b></li>`).join("")}</ul></div>` : ""}
-        <div class="box"><h2>Location</h2><div class="meta" style="font-size:.8rem">${venueHtml(e)}</div></div>
-        ${o.name ? `<div class="box"><h2>Organizer</h2>${o.logo ? `<img src="${esc(o.logo)}" alt="" style="width:83px;height:83px;object-fit:contain;border-radius:3px;margin-bottom:8px">` : ""}<p style="margin:0;font-size:.85rem"><b>${esc(o.name)}</b>${o.phone ? `<br>${esc(o.phone)}` : ""}${o.email ? `<br><a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ""}${o.website ? `<br><a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>` : ""}</p></div>` : ""}
-      </aside>`;
-    // tabs on the screen edges that slide open to the previous and next show
-    const order = _events.filter(x => x.performances.length).sort((a, b) => a.performances[0].at - b.performances[0].at), k = order.findIndex(x => x.id === e.id);
-    const tab = (x, c, t) => x ? `<a class="ev-tab ${c}" href="${evUrl(x)}" aria-label="${t} event: ${esc(x.title)}"><i>${c === "prev" ? "‹" : "›"}</i><span>${esc(x.title)}</span><img ${picSet(evImg(x), "80px")} alt="" loading="lazy"></a>` : "";
-    if (k >= 0) (document.getElementById("main") || document.body).insertAdjacentHTML("beforeend", tab(order[k - 1], "prev", "Previous") + tab(order[k + 1], "next", "Next"));
+    const left = upcomingPerfs(e), gone = !left.length, ps = gone ? e.performances : left, one = ps.length === 1, many = ps.length > 6, o = e.organizer || {}, v = venueOf(e), pic = PICS[e.image];
+    const day = (d, weekday = "long", month = "long") => d.toLocaleDateString("en-US", { weekday, month, day: "numeric", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) });
+    const time = p => fmtSpan(p).toLowerCase(), soon = p => { const t = nearDay(p.at); return !gone && /^To/.test(t) ? `, ${t.toLowerCase()}` : ""; };
+    const save = (p, words) => gone ? "" : `<button type="button" data-k="${e.performances.indexOf(p)}"${words ? "" : ` aria-label="Add ${day(p.at)}, ${time(p)} to my calendar" title="Add to my calendar"`}>${words || ICON.cal}</button>`;
+    const when = !ps.length ? "" : one ? `<p class="bill-date">${day(ps[0].at)}</p><p class="bill-time">${time(ps[0])}${soon(ps[0])}${ps[0].note ? `<span>${esc(ps[0].note)}</span>` : ""}</p>`
+      : many ? `<p class="bill-date">${esc(e.runLabel || runDates(ps))}</p><p class="bill-time">${ps.length} showings${gone ? "" : `, the next on ${day(ps[0].at)} at ${time(ps[0])}`}</p>`
+      : `<p class="bill-date">${runDates(ps)}</p><ul class="dates">${ps.map(p => `<li><b>${day(p.at, "short", "short")}</b><div>${time(p)}${soon(p)}${p.note ? `<span>${esc(p.note)}</span>` : ""}</div>${save(p)}</li>`).join("")}</ul>`;
+    const price = (e.price || "").split(" / ").filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(""), sell = e.tickets && !gone, host = sell ? (e.tickets.match(/^https?:\/\/(?:www\.)?([^/?#:]+)/i) || ["", ""])[1] : "";
+    const tix = `<a class="tix" href="${esc(e.tickets)}" target="_blank" rel="noopener" aria-label="Tickets: ${esc(e.title)}">Tickets</a>`;
+    // the poster: whole, no taller than the opening screen, and a small one is not blown up much past its real size
+    const r = pic ? pic[0] / pic[1] : 1, sizes = pic ? `(max-width:860px) ${Math.ceil(300 * r)}px, ${Math.ceil(Math.min(500, pic[0] * 1.25, 600 * r))}px` : "";
+    const art = e.image ? enlarge(e, "bill-poster", `<img ${picSet(e.image, sizes)}${pic ? ` style="--w:${pic[0]};--r:${r.toFixed(4)}"` : ' class="raw"'} fetchpriority="high" alt="${esc(e.title)} poster">`) : "";
+    const text = (Array.isArray(e.description) ? e.description : [e.description]).filter(t => t && t !== e.summary);
+    const days = new Map(); if (many) ps.forEach(p => days.set(p.date, [...(days.get(p.date) || []), p]));
+    const kept = el.querySelector(".bill-poster img"), glow = el.querySelector(".bill-glow");
+    el.innerHTML = `<div class="bill${e.image ? "" : " plain"}">${e.image ? `<img class="bill-glow" ${picSet(e.image, "160px")} alt="">` : `<img class="house-photo" ${picSet(HALL, "(max-width:767px) 100vw, 75vw")} alt="">`}
+      <div class="wrap"><div class="bill-info"><a class="back" href="events.html">All events</a>
+        ${e.presenter ? `<p class="by">${esc(e.presenter.replace(/Presents$/, "presents"))}</p>` : ""}
+        <h1${e.title.length > 26 ? ' class="long"' : ""}>${esc(e.title)}</h1>
+        ${e.summary ? `<p class="sum">${esc(e.summary)}</p>` : ""}
+        ${when}${gone ? `<p class="bill-gone">This show has passed.</p>` : ""}
+        ${price && !gone ? `<p class="price">${price}</p>` : ""}
+        <div class="cal-acts">${sell ? tix : gone ? `<a class="tix" href="calendar.html">See what's coming up</a>` : ""}${many ? `<a href="${evUrl(e)}#showings">See every showing</a>` : one ? save(ps[0], "Add to my calendar") : ""}<button type="button" class="share" aria-live="polite">Share</button></div>
+        ${host ? `<p class="host">Tickets are sold at ${esc(host)}</p>` : ""}</div>${art}</div></div>
+      ${many ? `<section class="showings" id="showings"><div class="wrap"><h2>Every showing</h2><div class="days">${[...days.values()].map(d => `<div><h3>${d[0].at.toLocaleDateString("en-US", { weekday: "long" })}<b>${d[0].at.toLocaleDateString("en-US", MONTH_DAY)}</b></h3><ul>${d.map(p => `<li><div><b>${time(p)}</b>${p.note ? `<span>${esc(p.note)}</span>` : ""}</div>${save(p)}</li>`).join("")}</ul></div>`).join("")}</div></div></section>` : ""}
+      ${text.length || o.name ? `<section class="about"><div class="wrap">${text.length ? `<div class="story"><h2>${e.series === "onyx-downtown" ? "About the film" : "About the show"}</h2>${text.map(p => `<p>${esc(p)}</p>`).join("")}</div>` : ""}
+        ${o.name ? `<div class="from"><h2>Presented by</h2>${o.logo ? `<img src="${esc(o.logo)}" width="83" height="83" alt="" loading="lazy">` : ""}<p><b>${esc(o.name)}</b>${o.phone ? `<a href="tel:${esc(o.phone.replace(/\D/g, ""))}">${esc(o.phone)}</a>` : ""}${o.email ? `<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ""}${o.website ? `<a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>` : ""}</p></div>` : ""}</div></section>` : ""}`;
+    // the pictures the page already holds stay where they are, so they never blink
+    [[".bill-poster img", kept], [".bill-glow", glow]].forEach(([q, was]) => { const now = el.querySelector(q); if (now && was) now.replaceWith(was); });
+    el.onclick = async ev => {
+      const b = ev.target.closest("button"); if (!b) return;
+      if (b.dataset.k) return saveIcs(e, +b.dataset.k);
+      if (!b.matches(".share")) return;
+      const url = new URL(evUrl(e), document.baseURI).href;
+      if (navigator.share && matchMedia("(pointer:coarse)").matches) return navigator.share({ title: e.title, url }).catch(() => {});
+      try { await navigator.clipboard.writeText(url); b.textContent = "Link copied"; } catch (_) { b.textContent = "Copy the address above"; }
+      setTimeout(() => { b.textContent = "Share"; }, 2500);
+    };
+
+    visit.hidden = gone;
+    if (v !== VENUE) { // a show somewhere else: only its own address
+      document.getElementById("ev-where").innerHTML = `${esc(v.name)}, ${esc(venueLine(v))}. <a href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(`${v.name}, ${venueLine(v)}`)}" target="_blank" rel="noopener">Get directions</a>`;
+      visit.querySelectorAll(".ours").forEach(x => x.remove());
+    }
+
+    // phones: the date and the ticket button stay within reach whenever the main button is off the screen
+    if (sell && "IntersectionObserver" in window) {
+      document.body.insertAdjacentHTML("beforeend", `<div class="buy"><p><b>${many || !one ? esc(runDates(ps)) : ps[0].at.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</b>${one ? time(ps[0]) : `${ps.length} showings`}</p>${tix}</div>`);
+      const bar = document.body.lastElementChild;
+      new IntersectionObserver(es => { const on = !es[es.length - 1].isIntersecting; bar.classList.toggle("on", on); document.body.classList.toggle("buying", on); }).observe(el.querySelector(".cal-acts .tix"));
+    }
+
+    const now = new Date(), next = [...new Set(upcomingRows(all).filter(r => r.e !== e && r.p.at > now).map(r => r.e))].slice(0, 12);
+    if (next.length) {
+      more.hidden = false; more.innerHTML = `<div class="wrap"><div class="up-head"><h2>${gone ? "Coming up" : "More at the theatre"}</h2><a href="calendar.html">See the full calendar</a></div><div></div></div>`;
+      shelf(more.querySelector(".wrap").lastChild, next.map(x => film(x, true)), "shows");
+    }
   }
 };
