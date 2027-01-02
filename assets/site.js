@@ -193,17 +193,6 @@ const fmtDate = d => d.toLocaleDateString("en-US", { weekday: "short", month: "s
 const fmtTime = d => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(":00", "");
 const fmtSpan = p => fmtTime(p.at) + (p.end ? ` – ${fmtTime(toDate(p.date, p.end))}` : ""); // with the end time, when the theatre has given one
 const upcomingPerfs = e => e.performances.filter(p => p.at >= today0());
-function runText(e) {
-  if (e.runLabel) return e.runLabel;
-  const ps = e.performances; if (!ps.length) return "";
-  if (ps.length === 1) return `${fmtDate(ps[0].at)} · ${fmtTime(ps[0].at)}`;
-  const a = ps[0].at, b = ps[ps.length - 1].at;
-  return `${a.toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${b.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`;
-}
-function nextText(e) {
-  const u = upcomingPerfs(e); if (!u.length) return "Past event";
-  return `Next: ${fmtDate(u[0].at)}, ${fmtTime(u[0].at)}` + (u.length > 1 ? ` · ${u.length} performances left` : "");
-}
 const seriesLabel = e => (SITE.series[e.series] || SITE.series["nevada-theatre"]).label;
 
 const PRETTY_EVENT_URLS = false; // the publish step (tools/build.py) switches this on: each show then has its own page at events/<id>/
@@ -232,14 +221,6 @@ function ucard(e) { // home "Upcoming Events": one per show, with every date sti
     <div class="cal-acts">${e.tickets ? `<a class="tix" href="${esc(e.tickets)}" target="_blank" rel="noopener" aria-label="Tickets: ${esc(e.title)}">Tickets</a>` : ""}<a href="${link}" aria-label="Show details: ${esc(e.title)}">Show details</a></div></div>
     ${enlarge(e, "img", whole(evImg(e), "660px", 500, [767, 340]))}</article>`;
 }
-function erow({ e, p }) { // list row: one per performance
-  return `<article class="erow">${enlarge(e, "img", poster(evImg(e), "285px", 320, [560, 220]))}
-    <div class="txt"><h3><a href="${evUrl(e)}">${esc(e.title)}</a></h3><p>${esc(excerpt(e))}</p></div>
-    <div class="side"><div class="meta">${ICON.cal}<b>${p.at.getDate()} ${p.at.toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</b></div>
-      <div class="meta">${ICON.clock}${fmtTime(p.at)}${p.note ? " · " + esc(p.note) : ""}</div><div class="meta">${venueHtml(e)}</div>
-      ${e.tickets ? `<a class="btn" style="margin-top:6px;text-align:center" href="${esc(e.tickets)}" aria-label="Tickets: ${esc(e.title)}" target="_blank" rel="noopener">Tickets</a>` : ""}</div>
-    <div class="foot"><a class="btn small" href="${evUrl(e)}" aria-label="View Detail: ${esc(e.title)}">View Detail</a></div></article>`;
-}
 function film(e, mixed) { // a poster with its title and showtimes underneath. mixed: a row that also holds wide posters, which sit over a blurred copy of themselves
   const ps = upcomingPerfs(e), times = ps.slice(0, 3).map(p => `<span>${p.at.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}, ${fmtTime(p.at).toLowerCase().replace(" ", "&nbsp;")}</span>`).join("");
   return `<li class="film-card"><a href="${evUrl(e)}"><span class="pic">${mixed ? poster(evImg(e), "220px", 330) : `<img ${picSet(evImg(e), "(max-width:767px) 44vw, 220px")} alt="" loading="lazy">`}</span><span class="t">${times}${ps.length > 3 ? `<span>and ${ps.length - 3} more</span>` : ""}</span><h3>${esc(e.title)}</h3></a>${e.tickets ? `<a class="get" href="${esc(e.tickets)}" target="_blank" rel="noopener" aria-label="Tickets: ${esc(e.title)}">Tickets</a>` : ""}</li>`;
@@ -258,22 +239,43 @@ function shelf(el, cards, what = "films") { // one row of posters that slides si
   row.addEventListener("scroll", show, { passive: true }); addEventListener("resize", show); show();
 }
 const nearDay = d => { const n = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - today0()) / 864e5); return n === 0 ? (d.getHours() < 17 ? "Today" : "Tonight") : n === 1 ? "Tomorrow" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); };
-function monthGroups(rows) {
-  let html = "", cur = "";
-  rows.forEach(r => { const m = r.p.at.toLocaleDateString("en-US", { month: "long", year: "numeric" }); if (m !== cur) { html += `${cur ? "</div>" : ""}<div class="divider"><h2>${m}</h2></div><div class="elist">`; cur = m; } html += erow(r); });
-  return html ? html + "</div>" : "";
-}
-
+const finds = (e, q) => `${e.title} ${e.presenter || ""} ${(e.performers || []).join(" ")} ${(e.categories || []).join(" ")} ${seriesLabel(e)}`.toLowerCase().includes(q); // the search box on the events and calendar pages
 const SHOT = "(max-width:1236px) calc(100vw - 40px), 1196px"; // width of the large gallery photos
-const LIST_STEP = 10; // how many events show before "Load More", and how many each press adds
-function loadMore(el, items, step, render) {
-  let n = step;
-  const draw = from => {
-    el.innerHTML = render(items.slice(0, n)) + (n < items.length ? `<div class="more"><button class="btn" type="button">Load More</button></div>` : "");
-    if (from) { const added = [...el.querySelectorAll(".erow")].slice(from); added.forEach(x => x.classList.add("fresh")); const a = added[0] && added[0].querySelector("h3 a"); if (a) a.focus({ preventScroll: true }); }
-    const b = el.querySelector(".more button"); if (b) b.onclick = () => { const was = n; n += step; draw(was); };
-  };
-  draw(0);
+const LIST_STEP = 10; // how many shows the events page opens with, and how many each press of the button adds
+
+/* Events page: one poster per show. Posters in a row share one height and keep their own shape, so nothing is cropped and the rows still line up. */
+const shape = e => { const p = PICS[e.image]; return p ? Math.min(2, Math.max(.6, p[0] / p[1])) : 1; }; // width over height
+const shortPrice = e => { const t = e.price || "", d = (t.match(/\$\d+(\.\d\d)?/g) || []); return /^free/i.test(t) ? "Free" : d.length > 1 ? `${d[0]} to ${d[d.length - 1]}` : d[0] || ""; };
+function posterRows(shows, room) { // splits shows, in order, into rows whose shapes add up to about "room"
+  const best = [{ cost: 0, rows: [] }];
+  for (let j = 1; j <= shows.length; j++) for (let i = j - 1, sum = 0; i >= 0; i--) {
+    sum += shape(shows[i]); if (sum > room * 1.3 && i < j - 1) break;
+    const short = j === shows.length && sum < room, cost = best[i].cost + (short ? .2 * (1 - sum / room) : Math.log(sum / room) ** 2); // the last row may stop short
+    if (!best[j] || cost < best[j].cost) best[j] = { cost, rows: [...best[i].rows, { shows: shows.slice(i, j), room: short ? Math.max(sum, room * .9) : sum }] };
+  }
+  return best[shows.length].rows;
+}
+function monthsOf(shows) { // [{ name, shows }]: a month each; quiet months share a heading, so one show never sits alone on a row
+  const out = [], first = e => e.next[0].at, name = d => d.toLocaleDateString("en-US", { month: "long", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) });
+  shows.forEach(x => { const last = out[out.length - 1], m = name(first(x)); if (last && (last.to === m || last.shows.length < 4)) { last.shows.push(x); last.to = m; } else out.push({ from: m, to: m, shows: [x] }); });
+  if (out.length > 1 && out[out.length - 1].shows.length < 4) { const tail = out.pop(), g = out[out.length - 1]; g.shows.push(...tail.shows); g.to = tail.to; }
+  return out.map(g => ({ name: g.from === g.to ? g.from : `${g.from} – ${g.to}`, shows: g.shows }));
+}
+const buy = e => `<div class="ev-buy">${e.tickets ? `<a class="tix" href="${esc(e.tickets)}" target="_blank" rel="noopener" aria-label="Tickets: ${esc(e.title)}">Tickets</a>` : ""}${shortPrice(e) ? `<span>${esc(shortPrice(e))}</span>` : ""}</div>`;
+const at12 = p => fmtTime(p.at).toLowerCase().replace(" ", "&nbsp;");
+function lead(e) { // the first two shows, with their dates and a line about them
+  const ps = e.next, shown = ps.length > 4 ? ps.slice(0, 3) : ps;
+  return `<article class="ev-lead"><a class="pic" href="${evUrl(e)}" tabindex="-1" aria-hidden="true"><img ${picSet(evImg(e), "(max-width:767px) 130px, 260px")}${e.image ? "" : ' style="width:260px"'} alt=""></a><div>
+    <h3><a href="${evUrl(e)}">${esc(e.title)}</a></h3>
+    <ul>${shown.map(p => `<li>${nearDay(p.at)}, ${at12(p)}${p.note ? ` <span>${esc(p.note)}</span>` : ""}</li>`).join("")}${ps.length > shown.length ? `<li><span>and ${ps.length - shown.length} more showings</span></li>` : ""}</ul>
+    ${e.summary ? `<p>${esc(e.summary)}</p>` : ""}${buy(e)}</div></article>`;
+}
+function bill(e, room, n) { // one poster on the wall. room: the shapes in its row added up, n: how many share the row
+  const r = shape(e), ps = e.next, p = PICS[e.image], w = `${Math.round(1196 * r / room)}px`, sizes = `(max-width:767px) 124px, (max-width:1236px) ${Math.round(100 * r / room)}vw, ${w}`;
+  const exact = p && Math.abs(p[0] / p[1] - r) < .01, short = d => d.toLocaleDateString("en-US", { month: "short", day: "numeric" }), a = ps[0].at, b = ps[ps.length - 1].at;
+  const when = ps.length === 1 ? `${nearDay(a)}, ${at12(ps[0])}` : `${short(a)}${a.toDateString() === b.toDateString() ? "" : ` – ${a.getMonth() === b.getMonth() ? b.getDate() : short(b)}`}, ${ps.length} showings`;
+  return `<article class="ev-show" style="--r:${r.toFixed(3)};--w:${(r / room).toFixed(4)};--n:${n - 1}"><a class="pic" href="${evUrl(e)}" tabindex="-1" aria-hidden="true">${exact ? "" : `<img class="blur" ${picSet(evImg(e), "160px")} alt="" loading="lazy">`}<img class="whole" ${picSet(evImg(e), sizes)} alt="" loading="lazy"></a>
+    <div><p class="t">${when}</p><h3><a href="${evUrl(e)}">${esc(e.title)}</a></h3>${buy(e)}</div></article>`;
 }
 
 function ics(e, p) { // a calendar file for one performance, for any calendar app
@@ -341,15 +343,39 @@ const PAGES = {
   },
 
   async events() {
-    const all = await loadEvents();
-    const listEl = document.getElementById("list"), fEl = document.getElementById("filters");
-    let filter = new URLSearchParams(location.search).get("series") || "all";
-    const opts = [["all", "All events"], ...Object.entries(SITE.series).map(([k, v]) => [k, v.label])];
+    const all = await loadEvents(), now = new Date(), $ = id => document.getElementById(id), list = $("list"), find = $("ev-find"), chips = $("ev-kinds");
+    const shows = all.map(e => ({ ...e, next: e.performances.filter(p => p.at > now) })).filter(e => e.next.length).sort((a, b) => a.next[0].at - b.next[0].at); // one entry per show, by its next date
+    const is = (...c) => e => (e.categories || []).some(x => c.includes(x.trim().toLowerCase())), from = s => e => e.series === s;
+    const kinds = [["all", "All", () => true], ["music", "Music", is("music", "concert")], ["theatre", "Theatre", is("theatre", "theater")], ["dance", "Dance & circus", is("dance", "circus")], ["film", "Film", is("film")], ["community", "Community", is("community")],
+      ["onyx-downtown", "Onyx Downtown", from("onyx-downtown")], ["nt-live", "National Theatre Live", from("nt-live")]].map(([key, label, test]) => ({ key, label, test, n: shows.filter(test).length })).filter(k => k.n);
+    const ask = new URLSearchParams(location.search), wide = matchMedia("(min-width:1000px)");
+    let kind = kinds.find(k => k.key === (ask.get("show") || ask.get("series"))) || kinds[0], count = LIST_STEP;
+    chips.innerHTML = kinds.map(k => `<button type="button" data-kind="${k.key}">${esc(k.label)} <small>${k.n}</small></button>`).join("");
+
     const draw = () => {
-      fEl.innerHTML = opts.map(([k, l]) => `<button data-k="${k}" aria-pressed="${k === filter}">${l}</button>`).join("");
-      loadMore(listEl, upcomingRows(all.filter(e => filter === "all" || e.series === filter)), LIST_STEP, x => monthGroups(x) || `<div class="empty">No event found!</div>`);
+      const q = find.value.trim().toLowerCase(), searching = q.length > 1, hits = shows.filter(e => searching ? finds(e, q) : kind.test(e));
+      chips.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", !searching && b.dataset.kind === kind.key));
+      const on = chips.querySelector("[aria-pressed=true]"); if (on) { const l = on.offsetLeft - chips.offsetLeft; if (l < chips.scrollLeft || l + on.offsetWidth > chips.scrollLeft + chips.clientWidth) chips.scrollLeft = l - 40; } // on a phone, bring the chosen button into view
+      const last = hits.reduce((d, e) => Math.max(d, e.next[e.next.length - 1].at), 0);
+      $("ev-count").textContent = hits.length ? `${hits.length} ${hits.length === 1 ? "show" : "shows"}${searching ? ` matching “${find.value.trim()}”` : ""}${hits.length === 1 ? "." : `, from now to ${new Date(last).toLocaleDateString("en-US", MONTH_DAY)}.`}` : "";
+      if (!hits.length) { list.innerHTML = shows.length ? `<div class="cal-none"><p>No upcoming shows match “${esc(find.value.trim())}”.</p><button type="button" data-clear>Show every event</button></div>` : `<p class="ev-none">New shows are being booked. Check back soon, or get the newsletter below.</p>`; return; }
+      let shown = Math.min(2, hits.length), html = `<h2>${searching ? "Found" : "Next up"}</h2><div class="ev-leads">${hits.slice(0, 2).map(lead).join("")}</div>`;
+      for (const g of monthsOf(hits.slice(2))) { // whole rows only, so a press of the button never moves the posters already on the wall
+        const rows = []; for (const r of posterRows(g.shows, wide.matches ? 3.5 : 2.5)) { if (shown >= count) break; rows.push(r); shown += r.shows.length; }
+        if (rows.length) html += `<h2>${g.name}</h2>${rows.map(r => `<div class="ev-wall">${r.shows.map(e => bill(e, r.room, r.shows.length)).join("")}</div>`).join("")}`;
+      }
+      const rest = hits.length - shown;
+      list.innerHTML = html + (rest ? `<div class="ev-more"><button type="button" data-more>Show ${rest > LIST_STEP ? "more events" : `the last ${rest === 1 ? "event" : rest + " events"}`}</button></div>` : "");
+      return shown;
     };
-    fEl.addEventListener("click", ev => { const k = ev.target.dataset.k; if (k) { filter = k; draw(); } });
+    const pick = k => { kind = k; find.value = ""; count = LIST_STEP; draw(); history.replaceState(null, "", location.pathname + (k.key === "all" ? "" : "?show=" + k.key)); };
+    chips.addEventListener("click", ev => { const b = ev.target.closest("[data-kind]"); if (b) pick(kinds.find(k => k.key === b.dataset.kind)); });
+    find.addEventListener("input", () => { count = LIST_STEP; draw(); });
+    list.addEventListener("click", ev => {
+      if (ev.target.closest("[data-clear]")) { pick(kinds[0]); find.focus(); }
+      if (ev.target.closest("[data-more]")) { const was = list.querySelectorAll("article").length; count = was + LIST_STEP; draw(); list.querySelectorAll("article")[was].querySelector("h3 a").focus({ preventScroll: true }); }
+    });
+    wide.addEventListener("change", draw);
     draw();
   },
 
@@ -420,7 +446,7 @@ const PAGES = {
       seriesEl.innerHTML = [["all", "All shows"], ...Object.entries(SITE.series).map(([k, v]) => [k, v.label])].map(([k, l]) => `<button type="button" data-s="${k}" aria-pressed="${k === series}">${k === "all" ? "" : `<i class="dot ${SITE.series[k].cls}"></i>`}${l}</button>`).join("");
       page.classList.toggle("searching", q.length > 1);
       if (q.length > 1) { // search looks through every month, coming shows first
-        const hits = daysOf(wanted().filter(e => `${e.title} ${e.presenter || ""} ${(e.performers || []).join(" ")} ${(e.categories || []).join(" ")} ${seriesLabel(e)}`.toLowerCase().includes(q)));
+        const hits = daysOf(wanted().filter(e => finds(e, q)));
         const soon = hits.filter(x => x.at >= day0), past = hits.filter(x => x.at < day0).reverse();
         title.textContent = "Search";
         list.innerHTML = `<div class="agenda">${soon.length ? `<h3>Coming up</h3>${soon.map(row).join("")}` : ""}${past.length ? `<h3>Past shows</h3>${past.map(row).join("")}` : ""}${hits.length ? "" : `<div class="cal-none"><p>No ${name}shows match “${esc(find.value.trim())}”.</p><button type="button" data-clear>Clear search</button></div>`}</div>`;

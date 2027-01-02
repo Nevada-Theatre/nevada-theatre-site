@@ -104,9 +104,6 @@ section.black h2,section.black h3{color:#fff}
 .page-head h1{color:#fff;margin:0;font-size:3.2rem}
 .page-head p{margin:.2em 0 0;color:#e8d8df;font-size:.9rem}
 .crumbs{font-size:.75rem;color:#e8d8df}.crumbs a{color:#fff}
-.divider{display:flex;align-items:center;gap:18px;margin:10px 0 26px}
-.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
-.divider h2{margin:0;font-size:1.3rem}
 
 /* buttons */
 .btn{transition:background .25s,color .25s,border-color .25s,box-shadow .25s;display:inline-block;background:var(--dark);color:#fff;text-decoration:none;padding:10px 18px;font-size:.8rem;border:1px solid var(--dark)}
@@ -114,8 +111,6 @@ section.black h2,section.black h3{color:#fff}
 .btn.light{background:#fff;color:var(--dark);border-color:#ddd}
 .btn.small{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;padding:7px 12px;background:#fff;color:#6b8bb5;border:1px solid #e3e3e3}
 .btn.small:hover{background:#222;border-color:#222;color:#fff}
-.elist .btn.small{color:#767676;border-radius:3px;padding:9px 16px}
-.elist .btn.small:hover{color:#fff}
 
 /* home: upcoming events slider, in the calendar's .house colours */
 .up-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 24px;margin-bottom:26px}
@@ -170,24 +165,6 @@ section.black h2,section.black h3{color:#fff}
 .meta{font-size:.72rem;color:#8d8d8d;display:flex;gap:6px;align-items:center}
 .ico{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
 
-/* event list (events page + home list) */
-.elist{display:flex;flex-direction:column;gap:22px}
-.erow{display:grid;grid-template-columns:285px 1fr 290px;background:#fff;border:1px solid #e9e9e9;border-radius:12px;box-shadow:0 2px 0 rgba(0,0,0,.016);color:#626262;overflow:hidden}
-.erow .img{grid-row:1/3;background:#ddd;position:relative;overflow:hidden} /* beside the View Detail strip too, so the poster gets the full height of the row */
-.erow .txt{padding:54px 32px 30px;min-height:252px}
-.erow h3{font-size:1.75rem;margin:0 0 8px}.erow h3 a{color:var(--dark);text-decoration:none}
-.erow .txt p{margin:0;font-size:.85rem}
-.erow .side{border-left:1px solid #eee;padding:54px 20px 24px;font-size:.78rem;display:flex;flex-direction:column;gap:8px}
-.erow .side b{color:var(--dark)}
-.erow .foot{grid-column:2/-1;background:#fafafa;border-top:1px solid #eee;padding:10px 14px;text-align:right}
-@media(max-width:989px){.erow{grid-template-columns:200px 1fr}.erow .txt{padding:28px 22px}.erow .img{grid-row:1/4}.erow .txt{min-height:0}.erow .side{padding:20px 22px;grid-column:2;border-left:0;border-top:1px solid #eee}}
-
-@media(max-width:560px){.erow{grid-template-columns:1fr}.erow .img{grid-row:auto;height:220px}.erow .side,.erow .foot{grid-column:1}}
-.wrap.wide{max-width:1380px}
-
-.filters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:26px}
-.filters button{font:inherit;font-size:.78rem;text-transform:uppercase;padding:6px 14px;border:1px solid var(--line);background:#fff;cursor:pointer}
-.filters button[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}
 .empty{padding:22px;text-align:left;color:#888;font-size:.85rem}
 
 /* calendar: the auditorium with the house lights down. Colours come from the hall's murals: night sky, gold moon, red seats */
@@ -308,8 +285,56 @@ section.black h2,section.black h3{color:#fff}
   .agenda time{font-size:.85rem}.agenda time b{font-size:2rem}.agenda h4{font-size:1.15rem}.agenda .cal-acts{grid-column:3}
 }
 
-.more{text-align:center;margin:36px 0 10px}
-.more .btn{font-family:var(--body);font-size:.85rem;padding:12px 30px;cursor:pointer}
+
+/* events: one poster per show. --r is a poster's width over its height, --w its share of the row */
+.events{padding-bottom:84px}
+.events .house-top .wrap{min-height:0;padding-bottom:30px}
+.events h1{margin-bottom:6px}
+.events .house-top p{margin:0;font-size:1.1rem;min-height:1.7em;max-width:44ch}
+.ev-find{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:22px}
+.ev-find .cal-search{flex:0 1 380px;background:rgba(31,32,54,.82)}
+.ev-find a{padding:9px 16px;border-radius:3px;background:rgba(31,32,54,.82);color:var(--cream);text-underline-offset:4px}
+#ev-kinds{min-height:52px}
+#ev-kinds small{margin-left:4px;font-size:.8rem;opacity:.85}
+#ev-kinds [aria-pressed=true]{background:var(--cream);color:var(--night)}
+#list{min-height:100vh}
+#list>h2{font-size:clamp(1.6rem,3.4vw,2.2rem);margin:52px 0 20px}
+#list>h2:first-child{margin-top:30px}
+#list .empty a{color:inherit}
+.events .pic{display:block;background:none}
+.ev-leads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+.ev-lead{display:flex;gap:28px;align-items:center}
+.ev-lead .pic{flex:none;line-height:0}
+.ev-lead .pic img{width:auto;height:auto;max-width:260px;max-height:340px;border-radius:4px}
+.ev-lead h3{font-size:clamp(1.6rem,2.6vw,2.3rem);margin-bottom:8px;text-wrap:balance}
+.ev-lead ul{list-style:none;margin:0 0 12px;padding:0;color:var(--gold);font-size:1.05rem}
+.ev-lead li span{color:var(--dim);font-size:.95rem}
+.ev-lead p{margin:0 0 18px;font-size:1rem}
+.ev-wall{display:flex;gap:24px}.ev-wall+.ev-wall{margin-top:38px}
+.ev-show{flex:none;width:calc((100% - var(--n)*24px)*var(--w));display:flex;flex-direction:column}
+.ev-show .pic{position:relative;aspect-ratio:var(--r);overflow:hidden;border-radius:4px;background:#14141f}
+.ev-show>div{flex:1;display:flex;flex-direction:column;padding-top:12px}
+.ev-show .t{margin:0 0 3px;color:var(--gold);font-size:1rem;line-height:1.5}
+.ev-show h3{margin:0 0 12px}
+.ev-buy{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:auto;min-height:44px}
+.ev-buy .tix{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border:1px solid var(--gold);border-radius:3px;color:var(--gold);font-size:.95rem;text-decoration:none;transition:background .25s,color .25s}
+.ev-buy .tix:hover,.ev-lead .tix{background:var(--gold);color:#22182a}
+.ev-lead .tix{font-weight:700}.ev-lead .tix:hover{background:#ffd57d}
+.ev-more{margin-top:48px;text-align:center}
+.ev-more button{min-height:48px;padding:10px 30px;border:1px solid rgba(255,255,255,.45);border-radius:3px;background:none;color:var(--cream);font-size:1rem;cursor:pointer;transition:background .25s}
+.ev-more button:hover{background:rgba(255,255,255,.14)}
+.ev-none{padding:34px 0;font-size:1.05rem}
+@media(hover:hover){.ev-show .whole{transition:filter .25s}.ev-show:hover .whole{filter:brightness(1.12)}}
+@media(max-width:999px){.ev-leads{gap:28px}.ev-lead{align-items:flex-start;gap:20px}.ev-lead .pic img{max-width:150px}}
+@media(max-width:767px){ /* phones: poster on the left, everything else beside it */
+  .events .house-top .wrap{padding-top:130px;padding-bottom:20px}.events .house-photo{height:200px}
+  .ev-find{margin-top:14px}.ev-find a{padding-inline:0;background:none}.ev-find .cal-search{flex:1 1 100%}
+  .ev-leads{grid-template-columns:minmax(0,1fr)}
+  .ev-lead .pic img{max-width:130px}
+  .ev-wall{display:block}.ev-wall+.ev-wall{margin-top:0}
+  .ev-show{width:auto;flex-direction:row;gap:18px;align-items:flex-start;padding:18px 0;border-top:1px solid var(--edge)}
+  .ev-show .pic{flex:0 0 124px}.ev-show>div{padding:0}
+}
 
 /* home: the view from the stage with the next three shows, the slider, the films, the murals, and a cream panel for planning a visit */
 .home [id]{scroll-margin-top:24px}
@@ -603,5 +628,4 @@ footer .county p{margin:0;font-size:.85rem}
 /* easier-to-read text: every grey and blue that was too pale against its background, one step darker */
 :root{--muted:#6b6b6b}
 .meta,.empty{color:#6b6b6b}
-.elist .btn.small{color:#6b6b6b}
 
