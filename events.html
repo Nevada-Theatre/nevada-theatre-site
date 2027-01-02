@@ -3,8 +3,12 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/oswald.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="assets/fonts/arvo.woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css"><script src="assets/site.js" defer></script>
 <title>Events · Nevada Theatre</title></head><body data-page="events">
-<main id="main" tabindex="-1">
-<section style="padding-top:30px"><div class="wrap wide"><h1 style="font-size:1.75rem">Events</h1>
-<div class="filters" id="filters"></div><div id="list"><div class="empty">Loading…</div></div></div></section>
+<main id="main" tabindex="-1" class="house events">
+<div class="house-top"><img class="house-photo" src="assets/wp/2022/02/AkimAginsky21-1303.jpg" sizes="(max-width:767px) 100vw, 75vw" alt="">
+  <div class="wrap"><h1>Events</h1><p id="ev-count" aria-live="polite"></p>
+    <div class="ev-find"><label class="cal-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg><input id="ev-find" type="search" aria-label="Search upcoming shows" placeholder="Search shows and artists"></label>
+      <a href="calendar.html">Have a date in mind? Open the calendar</a></div></div></div>
+<div class="wrap"><div class="cal-series" id="ev-kinds" role="group" aria-label="Show only"></div>
+<div id="list"><div class="empty">Loading…</div></div></div>
 </main>
 </body></html>
