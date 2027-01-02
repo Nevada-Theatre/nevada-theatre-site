@@ -65,21 +65,71 @@ function header() {
 const newsletterForm = () => `<form class="signup" action="${SITE.newsletter.replace("/subscribe?", "/subscribe/post?").replace("&", "&amp;")}" method="post" target="_blank"><input name="LNAME" autocomplete="family-name" aria-label="Last Name" placeholder="Last Name"><input name="FNAME" autocomplete="given-name" aria-label="First Name" placeholder="First Name"><input name="EMAIL" type="email" autocomplete="email" required aria-label="Email Address" placeholder="Email Address*"><button>Subscribe</button></form>`;
 const donateForm = () => `<form class="donate" action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank"><input type="hidden" name="cmd" value="_donations"><input type="hidden" name="business" value="${SITE.paypal}"><input type="hidden" name="item_name" value="Support Nevada Theatre - (change to any amount)"><input type="hidden" name="rm" value="0"><input type="hidden" name="currency_code" value="USD"><button>Donate</button><small>Opens PayPal</small></form>`;
 
+/* The footer: the theatre at night. tonight() puts the next show beside the building and its poster in the case by the door,
+   lights the upstairs windows on a show day, and hangs the moon at its real phase. */
+const facade = () => {
+  const arch = (x, y, w, bottom, cls) => `<path class="${cls}" d="M${x - w / 2} ${bottom}V${y + w / 2}a${w / 2} ${w / 2} 0 0 1 ${w} 0V${bottom}z"/>`;
+  const leaf = (x, y, w, bottom, left) => `<path class="shut" d="${left ? `M${x} ${bottom}V${y + w * .7}Q${x + w * .1} ${y} ${x + w} ${y}V${bottom}z` : `M${x + w} ${bottom}V${y + w * .7}Q${x + w * .9} ${y} ${x} ${y}V${bottom}z`}"/><path class="seam" d="M${x + w / 2} ${y + 22}V${bottom - 6}M${x + 5} ${(y + bottom) / 2}h${w - 10}"/>`;
+  const win = x => `${leaf(x - 88, 176, 44, 300, true)}${leaf(x + 44, 176, 44, 300)}${arch(x, 170, 84, 304, "trim")}${arch(x, 177, 70, 297, "glass")}${arch(x, 177, 70, 297, "glow up")}<path class="bars" d="M${x} 177V297M${x - 35} 213h70M${x - 35} 255h70"/>`;
+  const door = x => `${leaf(x - 102, 376, 48, 540, true)}${leaf(x + 54, 376, 48, 540)}${arch(x, 370, 104, 540, "trim")}${arch(x, 378, 88, 418, "glass")}${arch(x, 378, 88, 418, "glow door")}<path class="sill" d="M${x - 52} 420h104v7h-104z"/>
+    ${[-40, 4].map(d => `<path class="glass" d="M${x + d} 434h36v66h-36z"/><path class="glow door" d="M${x + d} 434h36v66h-36z"/><path class="panel" d="M${x + d} 508h36v24h-36z"/>`).join("")}<path class="seam" d="M${x} 428V540"/>`;
+  const lamp = x => `<circle class="halo" cx="${x}" cy="368" r="120"/><path class="iron" d="M${x - 3} 540V396h6V540zM${x - 9} 540l3-26h12l3 26zM${x - 12} 350h24l-5 44h-14zM${x - 15} 350L${x} 334l15 16z"/><path class="glow lamp" d="M${x - 8} 353h16l-4 37h-8z"/>`;
+  const pine = (x, h) => `<path class="pine" d="M${x} ${540 - h}l${h * .11} ${h * .3}h-${h * .05}l${h * .1} ${h * .28}h-${h * .05}l${h * .1} ${h * .42}h-${h * .42}l${h * .1}-${h * .42}h-${h * .05}l${h * .1}-${h * .28}h-${h * .05}z"/>`;
+  return `<svg class="facade" viewBox="0 0 900 560" aria-hidden="true">
+    <defs><pattern id="brick" width="26" height="16" patternUnits="userSpaceOnUse"><path d="M0 .5h26M0 8.5h26M6.5 0v8M19.5 8v8" fill="none" stroke="#1d0d17" stroke-opacity=".34"/></pattern>
+      <radialGradient id="halo"><stop stop-color="#ffcf70" stop-opacity=".62"/><stop offset=".35" stop-color="#f2a94e" stop-opacity=".2"/><stop offset="1" stop-color="#f2a94e" stop-opacity="0"/></radialGradient>
+      <radialGradient id="pool"><stop stop-color="#ffcf70" stop-opacity=".75"/><stop offset="1" stop-color="#ffcf70" stop-opacity="0"/></radialGradient>
+      <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#15142a" stop-opacity=".62"/><stop offset=".75" stop-color="#15142a" stop-opacity="0"/></linearGradient></defs>
+    ${[[-34, 250], [14, 170], [-96, 180], [-150, 120], [888, 210], [940, 290], [1000, 190], [1054, 130]].map(a => pine(...a)).join("")}
+    <path class="wall" d="M70 540V134L450 36l380 98V540z"/><path fill="url(#brick)" d="M70 540V134L450 36l380 98V540z"/>
+    ${[[160, 176, 124], [338, 118, 210], [562, 118, 210], [740, 176, 124]].map(([x, y, w]) => arch(x, y, w, 540, "bay")).join("")}
+    <path fill="url(#dusk)" d="M70 540V134L450 36l380 98V540z"/><path class="roof" d="M58 136L450 34l392 102"/>
+    <text x="450" y="104" class="est">EST. 1865</text>
+    ${win(338)}${win(562)}${door(338)}${door(562)}
+    <text x="338" y="350" class="sign">NEVADA</text><text x="562" y="350" class="sign">THEATRE</text>
+    ${arch(158, 352, 112, 532, "trim")}<path class="glass" d="M112 404h92v118h-92z"/><path class="glow case" d="M112 404h92v118h-92zM112 398a46 40 0 0 1 92 0z"/><image id="f-poster" x="115" y="407" width="86" height="112"/>
+    <path class="plaque" d="M712 430q28-20 56 0v42h-56z"/><path class="seam" d="M720 440h40M720 448h40M720 456h40M720 464h26"/>
+    ${lamp(64)}${lamp(836)}<g class="pools"><ellipse cx="338" cy="550" rx="120" ry="9"/><ellipse cx="562" cy="550" rx="120" ry="9"/><ellipse cx="64" cy="550" rx="80" ry="8"/><ellipse cx="836" cy="550" rx="80" ry="8"/></g></svg>`;
+};
+const stars = () => { let n = 7; const r = () => (n = n * 16807 % 2147483647) / 2147483647; // the same sky every time
+  return `<svg class="stars" aria-hidden="true">${Array.from({ length: 90 }, () => `<circle cx="${(r() * 100).toFixed(1)}%" cy="${(r() * r() * 84).toFixed(1)}%" r="${(.5 + r() * r() * 1.3).toFixed(1)}" opacity="${(.25 + r() * .7).toFixed(2)}"/>`).join("")}</svg>`; };
+function moon(at = new Date()) { // drawn from the days since a known new moon (6 January 2000, 18:14 UTC)
+  const age = (((at - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588853) % 1 + 1) % 1, k = Math.cos(age * 2 * Math.PI), waxing = age < .5;
+  return `<svg class="moon" viewBox="-60 -60 120 120" aria-hidden="true"><circle class="dark" r="40"/><path d="M0-40A40 40 0 0 ${waxing ? 1 : 0} 0 40A${(Math.abs(k) * 40).toFixed(1)} 40 0 0 ${(k > 0) === waxing ? 0 : 1} 0-40z"/></svg>`;
+}
+
 function footer() {
-  return `<footer><div class="wrap"><div class="cols">
-    <div><h3>Contact</h3>
-      <p><b>THEATRE</b></p><p>401 Broad Street</p><p>Nevada City, CA 95959</p>
-      <p><b>MAILING ADDRESS</b></p><p>PO Box 1066</p><p>Nevada City, CA 95959</p>
-      <p><b>PHONE</b></p><p><a href="tel:5302656161">${SITE.phone}</a></p></div>
-    <div><h3>Rental Info</h3><p>Contact Office Manager Chase Coney at <a href="mailto:${SITE.email}"><b>${SITE.email}</b></a> to inquire about rental rates and availability</p>
-      <h3 style="margin-top:34px">Events</h3><p><a href="events.html"><b>UPCOMING EVENTS</b></a></p><p><a href="calendar.html"><b>CALENDAR</b></a></p>
-      <h3 style="margin-top:34px">Subscribe to our Events Newsletter</h3>
-      ${newsletterForm()}</div>
-    <div><h3>Donate</h3><p>Your contribution will go toward the restoration and preservation of this historic landmark, under the leadership of the Nevada Theatre Commission.</p>
-      ${donateForm()}
-      <div class="county"><img src="${IMG}2023/04/image.png" width="615" height="338" loading="lazy" alt="Nevada County, California">Funds were provided through the County of Nevada's American Rescue Plan Act allocation for Community &amp; Economic Resiliency.</div></div>
-  </div></div></footer>
-  <div class="socket" role="region" aria-label="Copyright and social media"><div class="wrap"><span>© Copyright - Nevada Theatre</span>${socials()}</div></div>`;
+  const list = (title, links) => `<div><h2>${title}</h2><ul>${links.map(([h, t]) => `<li><a href="${h}">${t}</a></li>`).join("")}</ul></div>`;
+  return `<footer><div class="scene">${stars()}${moon()}
+    <svg class="hills" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path opacity=".5" d="M0 46C90 10 160 30 250 42S420 4 520 22s170 42 260 18 150-28 220-10V100H0z"/><path d="M0 74c110-34 190-8 300-4s160-36 270-24 150 34 240 22 130-26 190-14V100H0z"/></svg>
+    <div class="wrap"><div class="billing" id="billing"><h2><a href="events.html">See what’s on at the theatre</a></h2><div class="cal-acts"><a href="calendar.html">Full calendar</a></div></div>${facade()}</div></div>
+  <div class="wrap"><div class="cols">
+    <address><h2>401 Broad Street</h2><p>Nevada City, CA 95959</p>
+      <p class="tel"><a href="tel:5302656161">${SITE.phone}</a><br><a href="mailto:${SITE.email}">${SITE.email}</a></p>
+      <p>Office open Monday to Friday, 10&nbsp;am to 3&nbsp;pm<br>Mail: PO Box 1066, Nevada City, CA&nbsp;95959</p>
+      <p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Nevada+Theatre%2C+401+Broad+Street%2C+Nevada+City%2C+CA+95959" target="_blank" rel="noopener">Get directions</a></p></address>
+    ${list("What’s on", [["events.html", "Upcoming events"], ["calendar.html", "Calendar"], ["index.html#onyx-downtown", "Onyx Downtown"], ["index.html#nt-live", "National Theatre Live"]])}
+    ${list("The theatre", [["gallery.html", "Look inside"], ["contact.html#rentals", "Rent the theatre"], ["index.html#news-and-updates", "News &amp; updates"], ["contact.html", "Contact"]])}
+    <div class="f-news"><h2>Get the newsletter</h2><p>Hear about coming shows by email.</p>
+      <form class="signup" action="${SITE.newsletter.replace("/subscribe?", "/subscribe/post?").replace("&", "&amp;")}" method="post" target="_blank"><input name="EMAIL" type="email" autocomplete="email" required aria-label="Email address" placeholder="Email address"><button>Subscribe</button></form></div>
+  </div>
+  <div class="f-give"><div><h2>Donate</h2><p>Your contribution will go toward the restoration and preservation of this historic landmark, under the leadership of the Nevada Theatre Commission.</p></div>${donateForm()}</div>
+  <div class="county"><img src="${IMG}2023/04/image.png" width="615" height="338" loading="lazy" alt="Nevada County, California"><p>Funds were provided through the County of Nevada’s American Rescue Plan Act allocation for Community &amp; Economic Resiliency.</p></div>
+  <div class="socket"><span>© Copyright - Nevada Theatre</span>${socials()}</div></div></footer>`;
+}
+async function tonight() { // what's next, by the theatre's own clock wherever the visitor is
+  const now = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles" })), day = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()), here = document.body.dataset.page === "event" && (document.body.dataset.eventId || new URLSearchParams(location.search).get("id"));
+  const over = p => (p.end && p.end > p.time ? toDate(p.date, p.end) : new Date(+p.at + 2 * 36e5)) < now, clock = p => fmtTime(p.at).toLowerCase();
+  const all = (await loadEvents()).flatMap(e => e.performances.map(p => ({ e, p }))).filter(({ e, p }) => venueOf(e) === VENUE && !over(p)).sort((a, b) => a.p.at - b.p.at);
+  document.querySelector("footer .scene").classList.toggle("show-night", all.some(x => +day(x.p.at) === +day(now)));
+  const shows = [...new Map(all.filter(x => x.e.id !== here).reverse().map(x => [x.e.id, x])).values()].sort((a, b) => a.p.at - b.p.at), [next, ...rest] = shows; // the next date of each show, leaving out the one this page is about
+  if (!next) return;
+  const { e, p } = next, away = Math.round((day(p.at) - day(now)) / 864e5), when = away === 0 ? (p.at.getHours() >= 17 ? "Tonight" : "Today") : away === 1 ? "Tomorrow" : p.at.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  document.getElementById("billing").innerHTML = `<p class="when">${when} at ${clock(p)}</p><h2><a href="${evUrl(e)}">${esc(e.title)}</a></h2><p>${e.presenter ? "Presented by " + esc(e.presenter.replace(/\s+presents?$/i, "")) : seriesLabel(e)}</p>
+    <div class="cal-acts">${e.tickets ? `<a class="tix" href="${esc(e.tickets)}" target="_blank" rel="noopener" aria-label="Tickets: ${esc(e.title)}">Tickets</a>` : `<a class="tix" href="${evUrl(e)}" aria-label="Show details: ${esc(e.title)}">Show details</a>`}<a href="calendar.html">Full calendar</a></div>
+    ${rest.length ? `<ul>${rest.slice(0, 2).map(x => `<li><a href="${evUrl(x.e)}">${esc(x.e.title)}</a> <span>${x.p.at.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}, ${clock(x.p)}</span></li>`).join("")}</ul>` : ""}`;
+  const pic = evImg(e), c = PICS[pic];
+  document.getElementById("f-poster").setAttribute("href", c ? `${c[2]}-${c[3].find(w => w >= 300) || c[3][c[3].length - 1]}.webp` : pic);
 }
 document.addEventListener("DOMContentLoaded", () => {
   document.body.insertAdjacentHTML("afterbegin", header());
@@ -89,6 +139,8 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelector(".skip").addEventListener("click", e => { e.preventDefault(); const m = document.getElementById("main"); if (m) { m.focus(); m.scrollIntoView(); } });
   document.addEventListener("click", e => { const b = e.target.closest("[data-poster]"); if (b) lightbox([{ image: b.dataset.poster, caption: b.dataset.title, alt: b.dataset.title + " poster" }]); });
   menu(); toTop(); waves();
+  const scene = document.querySelector("footer .scene"); whenSeen(scene, .35); // the lights come on as the theatre comes into view
+  if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); tonight().catch(() => {}); } }, { rootMargin: "800px" }); io.observe(scene); } else tonight().catch(() => {});
   document.querySelectorAll(".fade").forEach(el => whenSeen(el, .5));
   const page = document.body.dataset.page;
   if (PAGES[page]) PAGES[page]();
