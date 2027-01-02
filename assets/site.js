@@ -88,7 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-form]").forEach(el => { el.innerHTML = el.dataset.form === "donate" ? donateForm() : newsletterForm(); });
   document.querySelector(".skip").addEventListener("click", e => { e.preventDefault(); const m = document.getElementById("main"); if (m) { m.focus(); m.scrollIntoView(); } });
   document.addEventListener("click", e => { const b = e.target.closest("[data-poster]"); if (b) lightbox([{ image: b.dataset.poster, caption: b.dataset.title, alt: b.dataset.title + " poster" }]); });
-  menu(); toTop();
+  menu(); toTop(); mailLinks();
   document.querySelectorAll(".fade").forEach(el => whenSeen(el, .5));
   const page = document.body.dataset.page;
   if (PAGES[page]) PAGES[page]();
@@ -101,6 +101,61 @@ function stats() {
   const s = document.createElement("script");
   s.async = true; s.src = "https://gc.zgo.at/count.js"; s.dataset.goatcounter = `https://${SITE.stats}.goatcounter.com/count`;
   document.head.appendChild(s);
+}
+
+/* Email without relying on the visitor's computer having an email app set up: the message opens ready-written in their own Gmail,
+   Outlook or Yahoo, or can be copied. Nothing passes through the website. Phones always have an email app, so there it is offered first. */
+const onPhone = () => matchMedia("(hover:none) and (pointer:coarse)").matches;
+const MAIL_WAYS = [
+  ["Gmail", m => `https://mail.google.com/mail/?view=cm&fs=1&to=${m.to}&su=${m.subject}&body=${m.body}`],
+  ["Outlook", m => `https://outlook.live.com/mail/0/deeplink/compose?to=${m.to}&subject=${m.subject}&body=${m.body}`],
+  ["Yahoo Mail", m => `https://compose.mail.yahoo.com/?to=${m.to}&subject=${m.subject}&body=${m.body}`],
+  ["Email app", m => `mailto:${m.to}?subject=${m.subject}&body=${m.body}`]
+];
+function mailWays(box, said, message, ready = () => true) { // box: gets the buttons; said: where to say what happened; message: () => ({ to, subject, body })
+  const ways = MAIL_WAYS.map(([name], k) => [name, k]).filter(([name]) => !onPhone() || name === "Email app"), m0 = message();
+  box.innerHTML = ways.map(([name, k], n) => `<a href="#" data-way="${k}"${n ? "" : ' class="tix"'}${name === "Email app" ? "" : ' target="_blank" rel="noopener"'}>${name}</a>`).join("") + `<button type="button">${m0.body ? "Copy message" : "Copy address"}</button>`;
+  const fillIn = a => { const m = message(); a.href = MAIL_WAYS[a.dataset.way][1]({ to: m.to, subject: encodeURIComponent(m.subject), body: encodeURIComponent(m.body.replace(/\n/g, "\r\n")) }).replace(/\?subject=&body=$/, ""); };
+  box.querySelectorAll("a").forEach(a => {
+    fillIn(a);
+    a.addEventListener("click", e => {
+      if (!ready()) return e.preventDefault();
+      fillIn(a);
+      said.textContent = a.target ? `Your message is opening in ${a.textContent}. It isn't sent until you press Send there.` : "Your email app should open with the message. If nothing happens, use another button.";
+    });
+  });
+  box.querySelector("button").addEventListener("click", async () => {
+    if (!ready()) return;
+    const m = message();
+    try { await navigator.clipboard.writeText(m.body ? `To: ${m.to}\nSubject: ${m.subject}\n\n${m.body}` : m.to); said.textContent = m.body ? `Copied. Paste it into an email to ${m.to}.` : "Copied."; }
+    catch (_) { said.textContent = `Couldn't copy. Please write to ${m.to}.`; }
+  });
+}
+function mailLinks() { // on a computer, every email link on the site offers the same choices
+  document.addEventListener("click", e => {
+    const a = e.target.closest('a[href^="mailto:"]');
+    if (!a || a.dataset.way || onPhone() || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    const u = new URL(a.href), to = decodeURIComponent(u.pathname), subject = u.searchParams.get("subject") || "";
+    const d = document.createElement("dialog"); d.className = "mail-box"; d.setAttribute("aria-labelledby", "mail-to");
+    d.innerHTML = `<button type="button" class="x" aria-label="Close">×</button><p>Write to</p><h2 id="mail-to">${esc(to)}</h2><div class="cal-acts mail-ways"></div><p class="mail-said" role="status"></p>`;
+    mailWays(d.querySelector(".mail-ways"), d.querySelector(".mail-said"), () => ({ to, subject, body: "" }));
+    d.addEventListener("click", x => { if (x.target === d || x.target.closest(".x")) d.close(); });
+    d.addEventListener("close", () => d.remove());
+    document.body.append(d); d.showModal();
+  });
+}
+function rentForm() {
+  const f = document.getElementById("rent-form"), v = n => f.elements[n].value.trim();
+  f.hidden = false;
+  f.addEventListener("submit", e => e.preventDefault());
+  mailWays(f.querySelector(".mail-ways"), f.querySelector(".mail-said"), () => ({
+    to: SITE.email,
+    subject: ["Rental inquiry", [v("event"), v("dates")].filter(Boolean).join(", ")].filter(Boolean).join(": "),
+    body: ["Hello Chase,", "I'd like to ask about renting the Nevada Theatre.",
+      [["Kind of event", "event"], ["Dates in mind", "dates"], ["Expected audience", "people"], ["Phone", "phone"]].filter(([, n]) => v(n)).map(([l, n]) => `${l}: ${v(n)}`).join("\n"),
+      v("more"), `Thank you,\n${v("name")}`].filter(Boolean).join("\n\n")
+  }), () => f.reportValidity());
 }
 
 /* ---------- motion, matched to the WordPress site ---------- */
@@ -295,6 +350,7 @@ const saveIcs = (e, k) => { const a = document.createElement("a"); a.href = URL.
 /* ---------- pages ---------- */
 const PAGES = {
   contact() { // today's office hours, by the theatre's clock wherever the visitor is, and a copy button for the email address
+    rentForm();
     const at = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles" })), day = at.getDay(), h = at.getHours(), now = document.getElementById("office-now");
     document.querySelectorAll(".hours [data-days]").forEach(r => r.classList.toggle("now", r.dataset.days.split(" ").includes(String(day))));
     const workday = day > 0 && day < 6, next = workday && h < 10 ? "today" : day >= 5 || day === 0 ? (day === 0 ? "tomorrow" : "Monday") : "tomorrow"; // regular hours only: the page doesn't know about holidays

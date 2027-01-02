@@ -446,6 +446,23 @@ section.black h2,section.black h3{color:#fff}
 .rent .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px 56px;position:relative;margin-top:-70px;padding-bottom:84px}
 .rent h2{font-size:clamp(2.4rem,5.4vw,4.2rem);margin:0}
 .rent p{margin:0 0 12px;max-width:60ch}
+.rent .wrap p a{color:var(--gold)}
+.inquiry:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin:22px 0 26px}
+.inquiry .full{grid-column:1/-1}
+.inquiry label{font-size:.95rem}.inquiry label i{font-style:normal;color:var(--dim)}
+.inquiry input,.inquiry textarea{display:block;width:100%;min-height:48px;margin-top:4px;padding:10px 12px;border:1px solid rgba(255,255,255,.5);border-radius:3px;background:rgba(0,0,0,.22);color:var(--cream);font:1rem/1.5 var(--body);resize:vertical}
+.inquiry ::placeholder{color:var(--dim);opacity:1}
+.inquiry h3{font-size:1.15rem;margin:8px 0 4px}.inquiry p{margin:0}.inquiry .cal-acts{margin-top:12px}
+.mail-said{min-height:1.7em}.rent .mail-said{margin-top:10px;color:var(--gold)}
+/* an email link, on a computer: a small box with ways to write */
+.mail-box{width:min(520px,calc(100vw - 32px));padding:34px;border:0;border-radius:4px;background:var(--cream,#f6efe4);color:#3a3240;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.mail-box::backdrop{background:rgba(10,8,20,.72)}
+.mail-box button{font-family:inherit}.mail-box p{margin:0}.mail-box h2{margin:0 0 4px;color:var(--plum);font-size:1.6rem;text-transform:none;overflow-wrap:anywhere}
+.mail-box .cal-acts a,.mail-box .cal-acts button{color:var(--plum);border-color:#a58e9a}.mail-box .cal-acts a:hover,.mail-box .cal-acts button:hover{background:#e7dcd0}
+.mail-box .cal-acts .tix{background:var(--plum);border-color:var(--plum);color:#fff}.mail-box .cal-acts .tix:hover{background:#6b3349}
+.mail-box .mail-said{margin-top:12px;font-size:.95rem}
+.mail-box .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--plum);font:2rem/1 Arial,sans-serif;cursor:pointer}.mail-box .x:hover{background:#e7dcd0}
+@media(max-width:560px){.inquiry:not([hidden]){grid-template-columns:minmax(0,1fr)}}
 .give{background:var(--cream);color:#3a3240;padding:76px 0}
 .give .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px 72px;align-items:start}
 .give h2{color:var(--plum)}
