@@ -3,24 +3,41 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/oswald.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="assets/fonts/arvo.woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css"><script src="assets/site.js" defer></script>
 <title>Contact · Nevada Theatre</title></head><body data-page="contact">
-<main id="main" tabindex="-1">
-<section><div class="wrap">
-  <h1 style="margin:0">Contact</h1><p style="text-transform:uppercase;font-size:.8rem;margin-top:0">How to contact the Nevada Theatre</p>
-  <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:30px;margin-top:30px;font-size:.85rem" class="contact-grid">
-    <div id="rentals"><b>Rental info:</b><br>Contact Office Manager Chase Coney at <a href="mailto:nevadatheatre@gmail.com"><b>nevadatheatre@gmail.com</b></a> to inquire about rental rates and availability.</div>
-    <div><b>Address:</b><p>401 Broad Street</p><p>Nevada City, CA 95959</p><p><a href="tel:5302656161">(530) 265-6161</a></p><p><a href="mailto:nevadatheatre@gmail.com">nevadatheatre@gmail.com</a></p></div>
-    <div><b>Office hours:</b><br>M-F: 10:00-3:00<br>Sat: Closed<br>Sun: Closed</div>
-  </div>
-</div></section>
-<section class="black deep" id="donate"><div class="wrap two">
-  <div><h2 class="ruled">Subscribe to our Events Newsletter</h2><div data-form="newsletter"></div></div>
-  <div><h2 class="ruled">Donate</h2><p><b>Thank you for your interest in becoming a donor for our historic Nevada Theatre!</b></p>
-    <p>Your contribution will go toward the restoration and preservation of this historic landmark, under the leadership of the Nevada Theatre Commission.</p>
-    <p>The Nevada Theatre Commission is a 501(c)3 non-profit organization. All donations are tax-deductible. Additionally, 100% of your donation will go towards keeping this beautiful building in good condition so as to continue providing a community venue for our local artists.</p>
+<main id="main" tabindex="-1" class="house contact">
+<div class="house-top"><img class="house-photo" src="assets/wp/2022/02/AkimAginsky21-1294.jpg" sizes="(max-width:767px) 100vw, 75vw" alt="">
+  <div class="wrap"><h1>Contact</h1>
+    <p class="reach"><a href="tel:5302656161">(530) 265-6161</a></p>
+    <p class="reach mail"><a href="mailto:nevadatheatre@gmail.com">nevadatheatre@gmail.com</a></p>
+    <p id="office-now">Office hours: Monday to Friday, 10 am to 3 pm</p>
+    <div class="cal-acts"><a class="tix" href="tel:5302656161">Call the office</a><a href="mailto:nevadatheatre@gmail.com">Send an email</a><button type="button" id="copy-email" hidden>Copy email address</button></div>
+  </div></div>
+<nav class="wrap ask" aria-label="On this page"><a href="contact.html#visit">Find the theatre</a><a href="contact.html#rentals">Rent the theatre</a><a href="contact.html#donate">Donate</a><a href="contact.html#newsletter">Get the newsletter</a><a href="calendar.html">Showtimes and tickets</a></nav>
+
+<div class="wrap visit" id="visit">
+  <div><h2>401 Broad Street</h2><p class="lead">Nevada City, CA 95959<br>In the heart of downtown</p>
+    <div class="cal-acts"><a class="tix" href="https://www.google.com/maps/dir/?api=1&amp;destination=Nevada+Theatre%2C+401+Broad+Street%2C+Nevada+City%2C+CA+95959" target="_blank" rel="noopener">Get directions</a></div>
+    <h3>Office hours</h3>
+    <dl class="hours"><div data-days="1 2 3 4 5"><dt>Monday to Friday</dt><dd>10 am to 3 pm</dd></div><div data-days="6"><dt>Saturday</dt><dd>Closed</dd></div><div data-days="0"><dt>Sunday</dt><dd>Closed</dd></div></dl>
+    <h3>Mailing address</h3><p>PO Box 1066, Nevada City, CA 95959</p></div>
+  <figure><img src="assets/uploads/nevada-theatre-front-brylie-oxley.jpg" sizes="(max-width:860px) calc(100vw - 40px), 690px" alt="The red brick front of the Nevada Theatre on Broad Street, with two pairs of cream doors, dark shutters and old street lamps" loading="lazy">
+    <figcaption>Photo: <a href="https://commons.wikimedia.org/wiki/File:US-CA-NevadaCity-2012-07-18T170103_v1.jpg" target="_blank" rel="noopener">Brylie Oxley</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></figcaption></figure>
+</div>
+<iframe class="map" loading="lazy" title="Map to the Nevada Theatre" src="https://maps.google.com/maps?q=401%20Broad%20St%2C%20Nevada%20City%2C%20CA%2095959&amp;output=embed"></iframe>
+
+<div class="rent" id="rentals">
+  <img src="assets/wp/2022/02/AkimAginsky21-1348.jpg" sizes="100vw" alt="The auditorium seen from the stage, with red seats, a balcony and a painted night-sky ceiling" loading="lazy">
+  <div class="wrap"><h2>Rent the theatre</h2>
+    <div><p class="lead">This is the view from the stage. To ask about rental rates and availability, contact Office Manager Chase Coney.</p>
+      <p>It helps to include the kind of event, the dates you have in mind and about how many people you expect.</p>
+      <div class="cal-acts"><a class="tix" href="mailto:nevadatheatre@gmail.com?subject=Rental%20inquiry&amp;body=Hello%20Chase%2C%0A%0AI%27d%20like%20to%20ask%20about%20renting%20the%20Nevada%20Theatre.%0A%0AKind%20of%20event%3A%20%0ADates%20in%20mind%3A%20%0AExpected%20audience%3A%20%0AMy%20name%20and%20phone%3A%20%0A">Email Chase about a rental</a><a href="gallery.html">See the theatre</a></div></div></div>
+</div>
+
+<div class="give"><div class="wrap">
+  <div id="donate"><h2>Donate to the theatre</h2><p class="lead">Thank you for your interest in becoming a donor for our historic Nevada Theatre, the oldest continuously operated theatre venue on the West Coast of the United States.</p>
+    <p>Your contribution will go toward the restoration and preservation of this historic landmark, under the leadership of the Nevada Theatre Commission, a 501(c)(3) non-profit organization. All donations are tax-deductible.</p>
+    <p>100% of your donation goes towards keeping this beautiful building in good condition, so it can continue to be a community venue for our local artists.</p>
     <div data-form="donate"></div></div>
-</div></section>
-<section><div class="wrap two"><p>The Nevada Theatre is the oldest, continuously operated theatre venue on the West Coast of the United States.</p><p>Over 155 years of history, live performance, music, film, and art in Nevada County, CA. The Nevada Theatre is located in the heart of downtown Nevada City, CA.</p></div></section>
-<section style="padding:0"><iframe class="video" style="aspect-ratio:auto;height:400px" loading="lazy" title="Map to the Nevada Theatre" src="https://maps.google.com/maps?q=401%20Broad%20St%2C%20Nevada%20City%2C%20CA%2095959&amp;output=embed"></iframe></section>
-<style>@media(max-width:700px){.contact-grid{grid-template-columns:1fr!important}}</style>
+  <div id="newsletter"><h2>Get the newsletter</h2><p>Subscribe to our events newsletter.</p><div data-form="newsletter"></div></div>
+</div></div>
 </main>
 </body></html>

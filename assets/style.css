@@ -331,6 +331,50 @@ section.black h2,section.black h3{color:#fff}
   .agenda time{font-size:.85rem}.agenda time b{font-size:2rem}.agenda h4{font-size:1.15rem}.agenda .cal-acts{grid-column:3}
 }
 
+/* contact: the same darkened house as the calendar, then the building, the view from the stage, and a cream panel for giving */
+.contact [id]{scroll-margin-top:24px}
+.contact .house-photo{object-position:50% 45%}
+.contact .house-top .wrap{min-height:440px;padding-top:54px}
+.reach{margin:0;font:700 clamp(2rem,4vw,3rem)/1.25 var(--head)}
+.reach.mail{font-size:clamp(1.3rem,2.6vw,1.9rem);font-weight:400}
+.contact .reach a{color:var(--cream);text-decoration:none}.contact .reach a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+#office-now{margin:12px 0 0}#office-now b{color:var(--gold)}
+.ask{display:flex;flex-wrap:wrap;gap:4px 34px;padding-top:14px;padding-bottom:14px}
+.ask a{display:inline-flex;align-items:center;min-height:44px;color:var(--cream);font-family:var(--head);font-size:1.1rem;text-transform:uppercase;text-decoration:none;border-bottom:2px solid transparent;transition:border-color .25s}
+.ask a:hover{border-color:var(--gold)}
+.visit{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center;padding-top:56px;padding-bottom:72px}
+.visit h2,.rent h2,.give h2{font-size:clamp(2rem,4vw,3rem);margin-bottom:12px}
+.visit h3{font-size:1.15rem;margin:30px 0 6px;color:var(--gold)}
+.visit p{margin:0}
+.contact .lead{font-size:1.15rem;line-height:1.6}
+.visit figure{margin:0}.visit img{width:100%;border-radius:4px}
+.visit figcaption{margin-top:8px;font-size:.8rem;color:var(--dim)}.visit figcaption a{color:inherit}
+.hours{margin:0;max-width:360px}
+.hours div{display:flex;justify-content:space-between;gap:20px;padding:7px 0;border-bottom:1px solid var(--edge)}
+.hours dd{margin:0}
+.hours .now{font-weight:700;color:var(--gold)}
+.map{display:block;width:100%;height:380px;border:0;background:#e5e3df}
+.rent>img{width:100%;height:min(66vw,760px);object-fit:cover;object-position:50% 60%;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
+.rent .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px 56px;position:relative;margin-top:-70px;padding-bottom:84px}
+.rent h2{font-size:clamp(2.4rem,5.4vw,4.2rem);margin:0}
+.rent p{margin:0 0 12px;max-width:60ch}
+.give{background:var(--cream);color:#3a3240;padding:76px 0}
+.give .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px 72px;align-items:start}
+.give h2{color:var(--plum)}
+.give p{margin:0 0 14px;max-width:62ch}
+.give :focus-visible{outline-color:#1f6fae}
+.give .donate{margin:24px 0 0}.give .donate button,.give .signup button{min-height:48px;border-radius:3px;background:var(--plum);color:#fff;font:700 1rem var(--body)}
+.give .donate button:hover,.give .signup button:hover{background:#6b3349}
+.give .donate small{font-size:.9rem}
+.give .signup input{min-height:48px;background:#fff;border-color:#8d7a86;border-radius:3px;color:#2a1a24;font-size:1rem}
+.give .signup input::placeholder{color:#6a5c66;opacity:1}
+@media(max-width:860px){.visit,.rent .wrap,.give .wrap{grid-template-columns:minmax(0,1fr)}.visit{gap:36px;padding-top:32px;padding-bottom:48px}}
+@media(max-width:767px){
+  .contact .house-top .wrap{min-height:0;padding-top:196px;padding-bottom:20px}
+  .ask{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.ask a{font-size:1rem}
+  .map{height:300px}.rent .wrap{margin-top:-40px;padding-bottom:56px}.give{padding:52px 0}
+}
+
 /* event detail */
 .datebar{grid-column:1/-1;display:flex;justify-content:space-between;gap:20px;background:#fff;border:1px solid #eee;border-left:6px solid #40a9f1;box-shadow:0 2px 10px rgba(0,0,0,.04);padding:26px 48px}
 .datebar>div{display:flex;gap:14px;align-items:flex-start}.datebar .ico{width:38px;height:38px;stroke-width:1.5;color:var(--plum)}

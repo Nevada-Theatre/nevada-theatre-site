@@ -244,6 +244,15 @@ function loadMore(el, items, step, render) {
 
 /* ---------- pages ---------- */
 const PAGES = {
+  contact() { // today's office hours, by the theatre's clock wherever the visitor is, and a copy button for the email address
+    const at = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles" })), day = at.getDay(), h = at.getHours(), now = document.getElementById("office-now");
+    document.querySelectorAll(".hours [data-days]").forEach(r => r.classList.toggle("now", r.dataset.days.split(" ").includes(String(day))));
+    const workday = day > 0 && day < 6, next = workday && h < 10 ? "today" : day >= 5 || day === 0 ? (day === 0 ? "tomorrow" : "Monday") : "tomorrow"; // regular hours only: the page doesn't know about holidays
+    now.innerHTML = workday && h >= 10 && h < 15 ? "Regular office hours: <b>open until 3 pm today</b>" : `Regular office hours: closed now, <b>open ${next === "today" ? "today at 10 am" : next + " at 10 am"}</b>`;
+    const b = document.getElementById("copy-email");
+    if (navigator.clipboard) { b.hidden = false; b.setAttribute("aria-live", "polite"); b.onclick = async () => { const was = "Copy email address"; try { await navigator.clipboard.writeText(SITE.email); b.textContent = "Copied"; } catch (_) { b.textContent = SITE.email; } setTimeout(() => { b.textContent = was; }, 2500); }; }
+  },
+
   async home() {
     const all = await loadEvents();
     const rows = upcomingRows(all.filter(e => e.series === "nevada-theatre"));
