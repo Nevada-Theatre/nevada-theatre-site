@@ -313,7 +313,7 @@ const PAGES = {
     else up.innerHTML = `<div class="empty">New shows are being booked. Check back soon or subscribe to our newsletter.</div>`;
     for (const s of ["onyx-downtown", "nt-live"]) {
       const el = document.getElementById("series-" + s), films = [...new Set(upcomingRows(all.filter(e => e.series === s)).map(r => r.e))];
-      if (films.length) shelf(el, films.map(film)); else el.innerHTML = `<p>New screenings are on the way. Check back soon.</p>`;
+      if (films.length) shelf(el, films.map(e => film(e))); else el.innerHTML = `<p>New screenings are on the way. Check back soon.</p>`;
     }
 
     // every month that still has shows, each opening the calendar there
