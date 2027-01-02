@@ -150,9 +150,10 @@ def make_pictures(out):
                 raw = src.read_bytes()
                 im = ImageOps.exif_transpose(Image.open(src))
                 if im.width <= 200 and len(raw) < 20000: continue  # already tiny
-                im = im.convert("RGBA" if "A" in im.getbands() or "transparency" in im.info else "RGB")
+                clear = im.has_transparency_data  # ask Pillow: where a PNG keeps its transparency differs between versions
+                im = im.convert("RGBA" if clear else "RGB")
                 widths = [w for w in PIC_WIDTHS if w < im.width * .85] + [min(im.width, PIC_WIDTHS[-1])]
-                path = f"assets/pic/{re.sub(r'[^A-Za-z0-9-]+', '-', src.stem)[:50]}-{hashlib.sha1(raw).hexdigest()[:8]}"  # a changed picture gets a new address
+                path = f"assets/pic/{re.sub(r'[^A-Za-z0-9-]+', '-', src.stem)[:50]}-{hashlib.sha1(raw + b'clear' * clear).hexdigest()[:8]}"  # a changed picture gets a new address
                 (out / path).parent.mkdir(parents=True, exist_ok=True)
                 for w in widths:
                     small = im if w == im.width else im.resize((w, max(1, round(im.height * w / im.width))), Image.LANCZOS)
