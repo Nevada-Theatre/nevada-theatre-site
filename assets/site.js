@@ -181,6 +181,7 @@ function toDate(d, t = "00:00") { const [y, m, dd] = d.split("-").map(Number); c
 const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 const fmtDate = d => d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
 const fmtTime = d => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(":00", "");
+const fmtSpan = p => fmtTime(p.at) + (p.end ? ` – ${fmtTime(toDate(p.date, p.end))}` : ""); // with the end time, when the theatre has given one
 const upcomingPerfs = e => e.performances.filter(p => p.at >= today0());
 function runText(e) {
   if (e.runLabel) return e.runLabel;
@@ -342,7 +343,7 @@ const PAGES = {
     document.getElementById("ev-crumb").textContent = e.title;
     const now = today0(), o = e.organizer || {}, next = upcomingPerfs(e)[0];
     const when = next || e.performances[e.performances.length - 1];
-    el.innerHTML = `${when ? `<div class="datebar"><div>${ICON.cal}<p><b>${next ? (e.performances.length > 1 ? "Next show" : "Date") : "Date"}</b>${fmtDate(when.at)}${next ? "" : '<em>This event has passed</em>'}</p></div><div>${ICON.clock}<p><b>Time</b>${fmtTime(when.at)}${when.note ? `<br><small>${esc(when.note)}</small>` : ""}</p></div></div>` : ""}
+    el.innerHTML = `${when ? `<div class="datebar"><div>${ICON.cal}<p><b>${next ? (e.performances.length > 1 ? "Next show" : "Date") : "Date"}</b>${fmtDate(when.at)}${next ? "" : '<em>This event has passed</em>'}</p></div><div>${ICON.clock}<p><b>Time</b>${fmtSpan(when)}${when.note ? `<br><small>${esc(when.note)}</small>` : ""}</p></div></div>` : ""}
       <div>
         ${enlarge(e, "show-poster", `<img ${picSet(evImg(e), "(max-width:860px) calc(100vw - 40px), 860px")} fetchpriority="high" alt="${e.image ? esc(e.title) + " poster" : "Nevada Theatre"}" style="width:100%">`)}
         <div class="box story">${(e.categories || []).length ? `<div class="tags">${e.categories.map(c => `<span class="tag">${esc(c)}</span>`).join("")}</div>` : ""}
@@ -352,7 +353,7 @@ const PAGES = {
       </div>
       <aside>
         ${e.tickets || e.price ? `<div class="box">${e.tickets ? `<a class="btn-tix" href="${esc(e.tickets)}" target="_blank" rel="noopener">Tickets</a>` : ""}${e.price ? `<p style="margin:0"><b>Cost:</b> ${esc(e.price)}</p>` : ""}</div>` : ""}
-        ${e.performances.length > 1 ? `<div class="box"><h2>All performances</h2><ul class="perf">${e.performances.map(p => `<li class="${p.at < now ? "past" : ""}"><span>${fmtDate(p.at)}${p.note ? `<br><small class="muted">${esc(p.note)}</small>` : ""}</span><b>${fmtTime(p.at)}</b></li>`).join("")}</ul></div>` : ""}
+        ${e.performances.length > 1 ? `<div class="box"><h2>All performances</h2><ul class="perf">${e.performances.map(p => `<li class="${p.at < now ? "past" : ""}"><span>${fmtDate(p.at)}${p.note ? `<br><small class="muted">${esc(p.note)}</small>` : ""}</span><b>${fmtSpan(p)}</b></li>`).join("")}</ul></div>` : ""}
         <div class="box"><h2>Location</h2><div class="meta" style="font-size:.8rem">${venueHtml(e)}</div></div>
         ${o.name ? `<div class="box"><h2>Organizer</h2>${o.logo ? `<img src="${esc(o.logo)}" alt="" style="width:83px;height:83px;object-fit:contain;border-radius:3px;margin-bottom:8px">` : ""}<p style="margin:0;font-size:.85rem"><b>${esc(o.name)}</b>${o.phone ? `<br>${esc(o.phone)}` : ""}${o.email ? `<br><a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ""}${o.website ? `<br><a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>` : ""}</p></div>` : ""}
       </aside>`;

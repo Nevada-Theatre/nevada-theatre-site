@@ -36,7 +36,7 @@ button.link{background:none;border:0;text-decoration:underline;padding:0}
 .nopic{display:inline-block;background:#fff3cd;color:#7a5600;border:1px solid #e6cf8a;border-radius:3px;font-size:.7rem;padding:1px 6px;margin-left:6px;vertical-align:middle}
 .ev-btns{display:flex;gap:8px;flex-shrink:0}.ev.off b{opacity:.5}
 .warn{background:#fff3cd;color:#5c4200;border:1px solid #e6cf8a;border-radius:4px;padding:10px 12px;font-size:.85rem}
-.perf{display:grid;grid-template-columns:150px 120px 1fr auto;gap:8px;margin-bottom:8px;align-items:center}
+.perf{display:grid;grid-template-columns:150px 120px 120px 1fr auto;gap:8px;margin-bottom:8px;align-items:center}
 @media(max-width:600px){.perf{grid-template-columns:1fr 1fr}}
 .days label{display:inline-flex;gap:4px;font-weight:400;margin:0 10px 0 0}
 .bar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
@@ -83,7 +83,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700}
       </div>
 
       <h3 style="margin-top:26px">Dates and times</h3>
-      <p class="hint">One line per performance. A show that runs several days gets several lines.</p>
+      <p class="hint">One line per performance. A show that runs several days gets several lines. The second time is when the show ends. Leave it blank if you don't know.</p>
       <div id="perfs"></div>
       <button type="button" class="btn sec small" id="add-perf">+ Add a date</button>
       <details><summary>Add many dates at once (for a long run)</summary>
@@ -96,6 +96,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700}
 
       <h3 style="margin-top:26px">Details</h3>
       <label for="f-desc">Description <small>(leave a blank line between paragraphs)</small></label><textarea id="f-desc"></textarea>
+      <label for="f-who">Performers <small>(optional, for Google. Commas between names, and “(group)” after a band or company, e.g. “Caltucky (group), Jane Doe”)</small></label><input type="text" id="f-who">
       <div class="row2">
         <div><label for="f-tickets">Ticket link <small>(optional)</small></label><input type="url" id="f-tickets" placeholder="https://"></div>
         <div><label for="f-price">Price <small>(optional)</small></label><input type="text" id="f-price" placeholder="e.g. $25"></div>
@@ -233,7 +234,7 @@ $("add-ev").onclick = () => openForm(null);
 
 function perfRow(p = {}) {
   const el = document.createElement("div"); el.className = "perf";
-  el.innerHTML = `<input type="date" aria-label="Date" value="${esc(p.date || "")}"><input type="time" aria-label="Time" value="${esc(p.time || "19:30")}"><input type="text" aria-label="Note" placeholder="Note (optional), e.g. Matinee, Doors 6:30" value="${esc(p.note || "")}"><button type="button" class="btn danger small" aria-label="Remove this date">Remove</button>`;
+  el.innerHTML = `<input type="date" aria-label="Date" value="${esc(p.date || "")}"><input type="time" aria-label="Time" value="${esc(p.time || "19:30")}"><input type="time" aria-label="End time (optional)" title="End time (optional)" value="${esc(p.end || "")}"><input type="text" aria-label="Note" placeholder="Note (optional), e.g. Matinee, Doors 6:30" value="${esc(p.note || "")}"><button type="button" class="btn danger small" aria-label="Remove this date">Remove</button>`;
   el.querySelector("button").onclick = () => el.remove();
   $("perfs").appendChild(el);
 }
@@ -252,7 +253,7 @@ function openForm(e) {
   const o = (e && e.organizer) || {};
   $("f-title").value = e?.title || ""; $("f-presenter").value = e?.presenter || ""; $("f-series").value = e?.series || "nevada-theatre";
   $("f-desc").value = Array.isArray(e?.description) ? e.description.join("\n\n") : (e?.description || "");
-  $("f-run").value = e?.runLabel || ""; $("f-tickets").value = e?.tickets || ""; $("f-price").value = e?.price || ""; $("f-cats").value = (e?.categories || []).join(", ");
+  $("f-run").value = e?.runLabel || ""; $("f-who").value = (e?.performers || []).join(", "); $("f-tickets").value = e?.tickets || ""; $("f-price").value = e?.price || ""; $("f-cats").value = (e?.categories || []).join(", ");
   drawOrgPick(o.name || ""); fillOrg(o);
   const v = (e && e.venue && e.venue.name) ? e.venue : {};
   $("v-name").value = v.name || ""; $("v-street").value = v.street || ""; $("v-city").value = v.city || ""; $("v-region").value = v.region || ""; $("v-zip").value = v.postalCode || ""; $("v-other").open = !!v.name;
@@ -291,8 +292,8 @@ const autoSummary = t => !t || t.length <= 160 ? t || "" : t.slice(0, 159).repla
 
 $("ev-form").onsubmit = async ev => {
   ev.preventDefault();
-  const perfs = [...$("perfs").children].map(r => { const [da, ti, no] = r.querySelectorAll("input"); return { date: da.value, time: ti.value, note: no.value.trim() }; }).filter(p => p.date)
-    .map(p => p.note ? p : { date: p.date, time: p.time }).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const perfs = [...$("perfs").children].map(r => { const [da, ti, en, no] = r.querySelectorAll("input"); return { date: da.value, time: ti.value, ...(en.value && { end: en.value }), ...(no.value.trim() && { note: no.value.trim() }) }; }).filter(p => p.date)
+    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   if (!perfs.length) return say("Add at least one date.", true);
   const hasPoster = S.img ? true : S.img === "" ? false : !!(S.events.find(e => e.id === S.editing) || {}).image;
   if (!hasPoster && !S.noPosterOk) { S.noPosterOk = true; $("f-img-warn").hidden = false; $("f-img-warn").scrollIntoView({ block: "center" }); return say("No poster yet. Add one, or press Save again to save without it.", true); }
@@ -314,6 +315,7 @@ $("ev-form").onsubmit = async ev => {
       runLabel: $("f-run").value.trim(),
       image, description: $("f-desc").value.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean),
       tickets: $("f-tickets").value.trim(), price: $("f-price").value.trim(), organizer: org, performances: perfs };
+    const who = $("f-who").value.split(",").map(s => s.trim()).filter(Boolean); if (who.length) item.performers = who; else delete item.performers;
     if (venue.name) item.venue = venue; else delete item.venue; // no venue = the theatre (data/venue.json)
     const was = [].concat(old.description || [])[0] || ""; // a summary written by hand stays; one made from the description follows it
     if (!old.summary || [autoSummary(was), was.slice(0, 160)].includes(old.summary)) item.summary = autoSummary(item.description[0]);

@@ -15,6 +15,8 @@ for i, e in enumerate(d.get("events", [])):
     for pf in e.get("performances", []):
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", pf.get("date", "")): errs.append(f"{w}: bad date {pf.get('date')}")
         if not re.fullmatch(r"\d{2}:\d{2}", pf.get("time", "")): errs.append(f"{w}: bad time {pf.get('time')}")
+        if pf.get("end") and not re.fullmatch(r"\d{2}:\d{2}", pf["end"]): errs.append(f"{w}: bad end time {pf['end']}")
+    if not isinstance(e.get("performers", []), list) or not all(isinstance(n, str) and n.strip() for n in e.get("performers", [])): errs.append(f"{w}: performers must be a list of names")
     v = e.get("venue")
     if v is not None and not (isinstance(v, dict) and v.get("name")): errs.append(f"{w}: venue needs a name (or remove it to use the Nevada Theatre)")
 venue = json.loads((p.parent / "venue.json").read_text())
