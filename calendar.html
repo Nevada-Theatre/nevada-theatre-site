@@ -3,11 +3,18 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/oswald.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="assets/fonts/arvo.woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css"><script src="assets/site.js" defer></script>
 <title>Calendar · Nevada Theatre</title></head><body data-page="calendar">
-<main id="main" tabindex="-1">
-<div class="page-head"><div class="wrap" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap"><h1>Calendar</h1><span class="crumbs">You are here: <a href="index.html">Home</a> / Calendar</span></div></div>
-<section><div class="wrap"><div class="cal-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg><input id="cal-find" type="search" aria-label="Search events" placeholder="Search events (at least 3 letters)"></div><div class="cal-shell">
-  <div class="cal-left"><div class="cal-nav"><button id="prev"></button><h2 id="cal-title" aria-live="polite"></h2><button id="next"></button></div><div class="cal" id="cal"></div></div>
-  <div class="cal-right"><h2>Events</h2><div id="cal-list"></div></div>
-</div></div></section>
+<main id="main" tabindex="-1" class="house">
+<div class="house-top"><img class="house-photo" src="assets/wp/2022/02/AkimAginsky21-1303.jpg" sizes="(max-width:767px) 100vw, 75vw" alt="">
+  <div class="wrap"><h1>Calendar</h1><div id="cal-next"></div></div></div>
+<div class="wrap cal-page" id="cal-page" data-view="month">
+  <div class="cal-bar">
+    <div class="cal-nav"><button id="prev" type="button" aria-label="Previous month">‹</button><h2 id="cal-title" aria-live="polite"></h2><button id="next" type="button" aria-label="Next month">›</button></div>
+    <div class="cal-tools"><label class="cal-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg><input id="cal-find" type="search" aria-label="Search all shows" placeholder="Search all shows"></label>
+      <div class="cal-view" id="cal-view" role="group" aria-label="View"><button type="button" data-v="month" aria-pressed="true">Month</button><button type="button" data-v="list" aria-pressed="false">List</button></div></div>
+  </div>
+  <div class="cal-bar two-up"><div class="cal-months" id="cal-months" role="group" aria-label="Jump to a month"></div><div class="cal-series" id="cal-series" role="group" aria-label="Show only"></div></div>
+  <div class="cal" id="cal"></div>
+  <div id="cal-list"></div>
+</div>
 </main>
 </body></html>

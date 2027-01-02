@@ -6,7 +6,7 @@ A plain static site: HTML pages + one events file. No WordPress, no database, no
 |---|---|
 | index.html | Home: hero, upcoming events, Onyx Downtown, NT Live, news, newsletter |
 | events.html | Every upcoming performance in date order, filterable by series |
-| calendar.html | Month grid calendar |
+| calendar.html | Month calendar with posters. Click a day to open its shows; also a list view, search, and links to a month such as calendar.html#2027-02 |
 | event.html?id=… | One show with all its performance dates and ticket link |
 | gallery.html, contact.html | Gallery, contact, rentals, donate |
 
