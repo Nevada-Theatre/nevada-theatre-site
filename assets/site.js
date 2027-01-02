@@ -66,20 +66,18 @@ const newsletterForm = () => `<form class="signup" action="${SITE.newsletter.rep
 const donateForm = () => `<form class="donate" action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank"><input type="hidden" name="cmd" value="_donations"><input type="hidden" name="business" value="${SITE.paypal}"><input type="hidden" name="item_name" value="Support Nevada Theatre - (change to any amount)"><input type="hidden" name="rm" value="0"><input type="hidden" name="currency_code" value="USD"><button>Donate</button><small>Opens PayPal</small></form>`;
 
 function footer() {
+  const links = [["events.html", "Upcoming events"], ["calendar.html", "Calendar"], ["gallery.html", "Look inside"], ["contact.html#rentals", "Rent the theatre"], ["contact.html", "Contact"]];
   return `<footer><div class="wrap"><div class="cols">
-    <div><h3>Contact</h3>
-      <p><b>THEATRE</b></p><p>401 Broad Street</p><p>Nevada City, CA 95959</p>
-      <p><b>MAILING ADDRESS</b></p><p>PO Box 1066</p><p>Nevada City, CA 95959</p>
-      <p><b>PHONE</b></p><p><a href="tel:5302656161">${SITE.phone}</a></p></div>
-    <div><h3>Rental Info</h3><p>Contact Office Manager Chase Coney at <a href="mailto:${SITE.email}"><b>${SITE.email}</b></a> to inquire about rental rates and availability</p>
-      <h3 style="margin-top:34px">Events</h3><p><a href="events.html"><b>UPCOMING EVENTS</b></a></p><p><a href="calendar.html"><b>CALENDAR</b></a></p>
-      <h3 style="margin-top:34px">Subscribe to our Events Newsletter</h3>
-      ${newsletterForm()}</div>
-    <div><h3>Donate</h3><p>Your contribution will go toward the restoration and preservation of this historic landmark, under the leadership of the Nevada Theatre Commission.</p>
-      ${donateForm()}
-      <div class="county"><img src="${IMG}2023/04/image.png" width="615" height="338" loading="lazy" alt="Nevada County, California">Funds were provided through the County of Nevada's American Rescue Plan Act allocation for Community &amp; Economic Resiliency.</div></div>
-  </div></div></footer>
-  <div class="socket" role="region" aria-label="Copyright and social media"><div class="wrap"><span>© Copyright - Nevada Theatre</span>${socials()}</div></div>`;
+    <address><h2>401 Broad Street</h2><p>Nevada City, CA 95959</p>
+      <p class="tel"><a href="tel:5302656161">${SITE.phone}</a><br><a href="mailto:${SITE.email}">${SITE.email}</a></p>
+      <p>Mail: PO Box 1066, Nevada City, CA&nbsp;95959</p></address>
+    <ul class="f-links">${links.map(([h, t]) => `<li><a href="${h}">${t}</a></li>`).join("")}</ul>
+    <div class="f-join"><h2>Get the newsletter</h2>
+      <form class="signup" action="${SITE.newsletter.replace("/subscribe?", "/subscribe/post?").replace("&", "&amp;")}" method="post" target="_blank"><input name="EMAIL" type="email" autocomplete="email" required aria-label="Email address" placeholder="Email address"><button>Subscribe</button></form>
+      <h2>Support the theatre</h2><p>Your contribution will go toward the restoration and preservation of this historic landmark, under the leadership of the Nevada Theatre Commission.</p>${donateForm()}</div>
+  </div>
+  <div class="county"><img src="${IMG}2023/04/image.png" width="615" height="338" loading="lazy" alt="Nevada County, California"><p>Funds were provided through the County of Nevada’s American Rescue Plan Act allocation for Community &amp; Economic Resiliency.</p></div>
+  <div class="socket"><span>© Copyright - Nevada Theatre</span>${socials()}</div></div></footer>`;
 }
 document.addEventListener("DOMContentLoaded", () => {
   document.body.insertAdjacentHTML("afterbegin", header());
