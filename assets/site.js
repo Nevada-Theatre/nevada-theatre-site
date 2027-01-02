@@ -41,8 +41,10 @@ const picSet = (src, sizes) => { const p = PICS[src]; return p ? `src="${esc(src
 const picBest = src => { const p = PICS[src]; return p ? `${p[2]}-${p[3][p[3].length - 1]}.webp` : src; };
 const fill = (src, w, h, phone) => { const p = PICS[src], wide = `${Math.ceil(h * (p ? p[0] / p[1] : 1))}px`; return picSet(src, `${phone ? `(max-width:560px) max(${phone}, ${wide}), ` : ""}max(${w}, ${wide})`); }; // for a picture cropped to fill a box w wide (CSS) and h px high
 const poster = (src, w, h, phone) => { // a show's poster: always whole, never cropped, up to w wide (CSS) and h px high. A soft blurred copy of itself fills any space left over.
+  return `<img class="blur" ${picSet(src, "160px")} alt="" loading="lazy">${whole(src, w, h, phone)}`; };
+const whole = (src, w, h, phone) => { // the same without the blurred copy
   const p = PICS[src], fit = (a, b) => p ? `min(${a}, ${Math.ceil(b * p[0] / p[1])}px)` : a;
-  return `<img class="blur" ${picSet(src, "160px")} alt="" loading="lazy"><img class="whole" ${picSet(src, `${phone ? `(max-width:${phone[0]}px) ${fit("100vw", phone[1])}, ` : ""}${fit(w, h)}`)} alt="" loading="lazy">`; };
+  return `<img class="whole" ${picSet(src, `${phone ? `(max-width:${phone[0]}px) ${fit("100vw", phone[1])}, ` : ""}${fit(w, h)}`)} alt="" loading="lazy">`; };
 
 const enlarge = (e, cls, html) => e.image ? `<button type="button" class="${cls}" data-poster="${esc(e.image)}" data-title="${esc(e.title)}" aria-label="Enlarge poster: ${esc(e.title)}">${html}</button>` : `<span class="${cls}">${html}</span>`; // a poster that opens large when clicked
 
@@ -126,21 +128,34 @@ function toTop() {
 function waves() { // the layered hills along the top edge of a section
   document.querySelectorAll("section[data-wave]").forEach(s => s.insertAdjacentHTML("afterbegin", `<div class="wave" aria-hidden="true"><svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path opacity=".33" d="M473,67.3c-203.9,88.3-263.1-34-320.3,0C66,119.1,0,59.7,0,59.7V0h1000v59.7c0,0-62.1,26.1-94.9,29.3c-32.8,3.3-62.8-12.3-75.8-22.1C806,49.6,745.3,8.7,694.9,4.7S492.4,59,473,67.3z"/><path opacity=".66" d="M734,67.3c-45.5,0-77.2-23.2-129.1-39.1c-28.6-8.7-150.3-10.1-254,39.1s-91.7-34.4-149.2,0C115.7,118.3,0,39.8,0,39.8V0h1000v36.5c0,0-28.2-18.5-92.1-18.5C810.2,18.1,775.7,67.3,734,67.3z"/><path d="M766.1,28.9c-200-57.5-266,65.5-395.1,19.5C242,1.8,242,5.4,184.8,20.6C128,35.8,132.3,44.9,89.9,52.5C28.6,63.7,0,0,0,0h1000c0,0-9.9,40.9-83.6,48.1S829.6,47,766.1,28.9z"/></svg></div>`));
 }
-function slider(el, cards) { // one show at a time; moves on every 6 seconds and loops, like the old site
+function slider(el, cards, tabs) { // one show at a time; moves on every 7 seconds and loops. tabs: [small picture, date, title] of each show, to jump straight to it
   const n = cards.length;
-  if (n < 2) { el.innerHTML = `<div class="slider"><div class="slides">${cards.join("")}</div></div>`; return; }
+  if (n < 2) { el.innerHTML = `<div class="slides">${cards.join("")}</div>`; return; }
+  const auto = !calm(), arrow = d => `<button type="button" class="turn" data-d="${d}" aria-label="${d < 0 ? "Previous" : "Next"} show"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? "M15 4l-8 8 8 8" : "M9 4l8 8-8 8"}"/></svg></button>`;
   el.innerHTML = `<div class="slider" role="group" aria-roledescription="carousel" aria-label="Upcoming events"><div class="slides">${[cards[n - 1], ...cards, cards[0]].join("")}</div></div>
-    <div class="slide-nav"><button data-d="-1">‹ &nbsp;Prev</button><button data-d="1">Next&nbsp; ›</button>${calm() ? "" : `<button class="pause">Pause</button>`}</div>`;
-  const track = el.querySelector(".slides"); let i = 1, wrap, x0 = null, held = false, paused = false;
-  const place = move => { track.style.transition = move && !calm() ? "" : "none"; track.style.transform = `translateX(${-100 * i}%)`; [...track.children].forEach((c, k) => { c.inert = k !== i; if (Math.abs(k - i) < 2) c.querySelectorAll("img").forEach(m => { m.loading = "eager"; }); }); };
+    <div class="slide-nav">${arrow(-1)}<div class="tabs">${tabs.map(([pic, date, title], k) => `<button type="button" data-k="${k + 1}" aria-label="${esc(`${date}: ${title}`)}"><span class="pic">${pic}</span><b>${date}</b><i></i></button>`).join("")}</div>${arrow(1)}${auto ? `<button type="button" class="turn pause" aria-label="Pause the slider"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M8 5v14M16 5v14"/><path class="go" d="M8 5l11 7-11 7z"/></svg></button>` : ""}</div>`;
+  const track = el.querySelector(".slides"), strip = el.querySelector(".tabs"), pause = el.querySelector(".pause"); let i = 1, wrap, x0 = null;
+  const place = move => {
+    track.style.transition = move && !calm() ? "" : "none"; track.style.transform = `translateX(${-100 * i}%)`;
+    [...track.children].forEach((c, k) => { c.inert = k !== i; if (Math.abs(k - i) < 2) c.querySelectorAll("img").forEach(m => { m.loading = "eager"; }); });
+    const at = (i + n - 1) % n;
+    [...strip.children].forEach((b, k) => { if (k === at) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+    const b = strip.children[at]; strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: move && !calm() ? "smooth" : "instant" }); // on a phone the strip follows along
+  };
   const settle = () => { clearTimeout(wrap); if (i === 0 || i === n + 1) { i = i ? 1 : n; place(false); track.offsetWidth; } };
-  const go = d => { settle(); i += d; place(true); wrap = setTimeout(settle, 300); };
-  let timer; const run = () => { clearInterval(timer); if (!calm()) timer = setInterval(() => { if (!el.isConnected) return clearInterval(timer); if (!held && !paused && !document.hidden && !el.contains(document.activeElement)) go(1); }, 6000); };
-  el.addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b) { go(+b.dataset.d); run(); } const p = e.target.closest(".pause"); if (p) { paused = !paused; p.textContent = paused ? "Play" : "Pause"; } });
-  el.addEventListener("pointerenter", e => { held = e.pointerType === "mouse"; }); el.addEventListener("pointerleave", () => { held = false; });
+  const to = k => { i = k; place(true); wrap = setTimeout(settle, 600); };
+  const go = d => { settle(); to(i + d); };
+  // the gold line under the current show is the clock: when it has filled, the next show comes on. The CSS holds it while someone is pointing at or tabbing through the slider.
+  el.addEventListener("animationend", e => { if (auto && e.animationName === "slide-clock") go(1); });
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => el.classList.toggle("away", !es[es.length - 1].isIntersecting), { threshold: .25 }).observe(el); // and while it is off the screen
+  el.addEventListener("click", e => {
+    const b = e.target.closest("[data-d]"), t = e.target.closest("[data-k]");
+    if (b) go(+b.dataset.d); else if (t) { settle(); if (+t.dataset.k !== i) to(+t.dataset.k); }
+    else if (pause && e.target.closest(".pause")) pause.setAttribute("aria-label", el.classList.toggle("paused") ? "Play the slider" : "Pause the slider");
+  });
   track.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
-  track.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 45) { go(dx < 0 ? 1 : -1); run(); } });
-  place(false); run();
+  track.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 45) go(dx < 0 ? 1 : -1); });
+  place(false);
 }
 function lightbox(items, at = 0) { // items: {image, caption} or {video}
   const d = document.createElement("dialog"); d.className = "lightbox"; d.setAttribute("aria-label", items[0].video ? "Film" : items.length > 1 ? "Photo gallery" : "Poster");
@@ -201,14 +216,23 @@ const evImg = e => e.image || FALLBACK_IMG;
 const excerpt = e => { const t = (e.runLabel ? e.runLabel + " " : "") + (Array.isArray(e.description) ? e.description.join(" ") : (e.description || e.summary || "")); return t.length > 230 ? t.slice(0, 230).replace(/\s+\S*$/, "") + " […]" : t; };
 const upcomingRows = (evs) => { const r = []; evs.forEach(e => upcomingPerfs(e).forEach(p => r.push({ e, p }))); return r.sort((a, b) => a.p.at - b.p.at); };
 
-function ucard({ e, p }) { // home "Upcoming Events" card: one per performance
+const MONTH_DAY = { month: "long", day: "numeric" };
+function runDates(ps) { // "January 8", "January 8 – 9", "January 30 – February 1"
+  const a = ps[0].at, b = ps[ps.length - 1].at, f = MONTH_DAY;
+  return a.toLocaleDateString("en-US", f) + (a.toDateString() === b.toDateString() ? "" : ` – ${a.getMonth() === b.getMonth() ? b.getDate() : b.toLocaleDateString("en-US", f)}`);
+}
+function ucard(e) { // home "Upcoming Events": one per show, with every date still to come
+  const ps = upcomingPerfs(e), one = ps.length === 1, shown = ps.length > 4 ? ps.slice(0, 3) : ps, v = venueOf(e), link = evUrl(e);
+  const time = p => `<div>${fmtSpan(p).toLowerCase()}${p.note ? ` <span>${esc(p.note)}</span>` : ""}</div>`;
   return `<article class="ucard"><div class="info">
-    <div class="dline">${ICON.cal}<b>${String(p.at.getDate()).padStart(2, "0")}</b><span style="font-size:.75rem;color:#999">${p.at.toLocaleDateString("en-US", { month: "long" })}, ${p.at.getFullYear()}</span></div>
-    <div class="wday">${p.at.toLocaleDateString("en-US", { weekday: "long" })}</div>
-    <h4><a href="${evUrl(e)}">${esc(e.presenter ? e.presenter.replace(/Presents$/i, "presents").replace(/presents presents$/i,"presents") + " " : "")}${esc(e.title)}</a></h4>
-    <div class="meta">${ICON.pin}${esc(venueOf(e) === VENUE ? venueLine(VENUE) : venueOf(e).name + ", " + venueLine(venueOf(e)))}</div><div class="meta">${ICON.clock}${fmtTime(p.at).toLowerCase()}</div>
-    <div><a class="btn small" href="${evUrl(e)}" aria-label="View Detail: ${esc(e.title)}">View Detail</a></div></div>
-    ${enlarge(e, "img", poster(evImg(e), "640px", 500, [767, 360]))}</article>`;
+    <p class="date">${one ? ps[0].at.toLocaleDateString("en-US", { weekday: "long", ...MONTH_DAY }) : runDates(ps)}</p>
+    <h3><a href="${link}">${esc(e.title)}</a></h3>
+    ${e.presenter ? `<p class="by">${esc(e.presenter.replace(/Presents$/, "presents"))}</p>` : ""}
+    ${e.summary ? `<p class="sum">${esc(e.summary)}</p>` : ""}
+    <ul class="times">${shown.map(p => `<li>${one ? "" : `<b>${p.at.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</b>`}${time(p)}</li>`).join("")}${ps.length > shown.length ? `<li><a href="${link}">and ${ps.length - shown.length} more showings</a></li>` : ""}</ul>
+    ${v === VENUE ? "" : `<p class="sum">At ${esc(v.name)}, ${esc(venueLine(v))}</p>`}
+    <div class="cal-acts">${e.tickets ? `<a class="tix" href="${esc(e.tickets)}" target="_blank" rel="noopener" aria-label="Tickets: ${esc(e.title)}">Tickets</a>` : ""}<a href="${link}" aria-label="Show details: ${esc(e.title)}">Show details</a></div></div>
+    ${enlarge(e, "img", whole(evImg(e), "660px", 500, [767, 340]))}</article>`;
 }
 function erow({ e, p }) { // list row: one per performance
   return `<article class="erow">${enlarge(e, "img", poster(evImg(e), "285px", 320, [560, 220]))}
@@ -255,7 +279,8 @@ const PAGES = {
     const all = await loadEvents();
     const rows = upcomingRows(all.filter(e => e.series === "nevada-theatre"));
     const up = document.getElementById("upcoming");
-    if (rows.length) slider(up, rows.slice(0, 10).map(ucard));
+    const shows = [...new Set(rows.map(r => r.e))].slice(0, 10);
+    if (shows.length) slider(up, shows.map(ucard), shows.map(e => [poster(evImg(e), "110px", 84), upcomingPerfs(e)[0].at.toLocaleDateString("en-US", { month: "short", day: "numeric" }), e.title]));
     else up.innerHTML = `<div class="empty">New shows are being booked. Check back soon or subscribe to our newsletter.</div>`;
     for (const s of ["onyx-downtown", "nt-live"]) {
       const el = document.getElementById("series-" + s); if (!el) continue;
