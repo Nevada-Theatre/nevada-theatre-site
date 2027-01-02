@@ -60,8 +60,6 @@ The layout and movement follow the original WordPress site: white header over th
 
 The events lists show 10 at a time and the Onyx Downtown and National Theatre Live posters 6 at a time, with a **Load More** button. Change the numbers at `LIST_STEP` and `POSTER_STEP` in `assets/site.js`.
 
-The footer on every page is a drawing of the theatre at night (`facade()` and `tonight()` in `assets/site.js`). It fills itself in from `data/events.json`: the next show, its poster in the case by the door, and the two shows after it. The upstairs windows light up on a day with a show, and the moon is drawn at its real phase. Hidden and off-site shows are left out. Nothing needs updating by hand. The office hours are written in the footer, in `contact.html` and in `PAGES.contact`.
-
 The typefaces (Oswald and Arvo) are served from `assets/fonts/`, so pages don't wait on Google Fonts.
 
 ## Instagram feed
