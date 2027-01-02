@@ -30,7 +30,7 @@ h1{font-size:clamp(2.4rem,5vw,3.75rem)} h2{font-size:1.75rem} h3{font-size:1.25r
 
 /* hold the header's place until site.js draws it, so the page doesn't jump */
 body:not(:has(.site-header)):not([data-page=home]){padding-top:89px}
-@media(max-width:989px){body:not(:has(.site-header)),body:not(:has(.site-header)):not([data-page=home]){padding-top:81px}}
+@media(max-width:989px){body:not(:has(.site-header)):not([data-page=home]){padding-top:81px}}
 
 /* header: scrolls away with the page (the back-to-top button brings you back), as on the old site */
 .site-header{background:#fff;border-bottom:1px solid var(--line);position:relative;z-index:50}
@@ -42,6 +42,8 @@ body:not(:has(.site-header)):not([data-page=home]){padding-top:89px}
 nav ul{list-style:none;margin:0;padding:0}
 nav a{text-decoration:none;color:var(--plum)}
 .nav-shade,.menu-btn{display:none}
+.site-header.over{position:absolute;top:0;left:0;right:0;background:none;border:0} /* home: white, over the photo */
+.over .logo{display:none}.over .logo-white{display:block}
 .social{display:flex;gap:16px;padding-left:20px;border-left:1px solid var(--line);height:100%;align-items:center}
 .social a{color:var(--plum);transition:opacity .3s ease-out}
 .social a:hover{opacity:.6}
@@ -57,9 +59,6 @@ nav a{text-decoration:none;color:var(--plum)}
   nav .top>li:last-child .sub{left:auto;right:0}
   nav .sub a{display:block;padding:8px 15px;font-size:12px;line-height:1.7;text-transform:uppercase;transition:background .3s ease-out}
   nav .sub a:hover{background:var(--soft)}
-  /* home: white, over the photo */
-  .site-header.over{position:absolute;top:0;left:0;right:0;background:none;border:0}
-  .over .logo{display:none}.over .logo-white{display:block}
   .over .top>li,.over .social{border-color:transparent}
   .over .top>li>a,.over .social a{color:#fff}
 }
@@ -73,6 +72,7 @@ nav a{text-decoration:none;color:var(--plum)}
   .menu-open .menu-btn i:nth-child(1){transform:translateY(10px) rotate(45deg)}
   .menu-open .menu-btn i:nth-child(2){opacity:0}
   .menu-open .menu-btn i:nth-child(3){transform:translateY(-10px) rotate(-45deg)}
+  .over .menu-btn i{background:#fff}.menu-open .over .menu-btn i{background:var(--plum)}
   .menu-open{overflow:hidden}
   .nav-shade{display:block;position:fixed;inset:0;background:#000;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
   .menu-open .nav-shade{opacity:.35;visibility:visible}
@@ -97,33 +97,10 @@ nav a{text-decoration:none;color:var(--plum)}
 /* things that appear as you scroll to them */
 .fade.wait{opacity:0}
 .fade.seen{opacity:1;transition:opacity 1s ease-in-out}
-.wave{position:absolute;top:-1px;left:0;right:0;height:60px;overflow:hidden;line-height:0;pointer-events:none}
-.wave svg{position:absolute;left:-50%;width:200%;height:100%;fill:#fff}
-[data-wave=gray] .wave svg{fill:#f4f4f4}
-@media(max-width:767px){.wave{height:40px}}
-
-/* home hero: photo left, gradient panel right */
-.hero{display:grid;grid-template-columns:1fr 1fr;min-height:712px;color:#fff}
-.hero .photo{background:#111;position:relative}
-.hero .panel-g{background:linear-gradient(to right,var(--navy),var(--plum));padding:118px 42px 50px;display:flex;flex-direction:column}
-.hero h1,.hero h2,.hero h3{color:#fff;margin:0 0 .3em}
-.hero h1{font-size:3.75rem} .hero h2{font-size:1.75rem} .hero h3{font-size:1.25rem}
-.hero p{margin:.2em 0 1em}
-.btn-outline{transition:background .3s ease-out;display:block;border:3px solid #fff;color:#fff;text-align:center;padding:16px 18px;font-size:1.5rem;line-height:1.3;text-decoration:underline;margin:10px 0 30px}
-.btn-outline:hover{background:rgba(255,255,255,.1)}
-.hero .reno{padding-top:14px;position:relative}
-.hero .reno::after{content:"";position:absolute;top:0;left:0;width:200px;height:1px;background:rgba(255,255,255,.8)}
-.hero .reno::before{content:"";position:absolute;top:-4px;left:0;width:8px;height:8px;border-radius:50%;background:#fff}
-.hero a{color:#fff}
-@media(max-width:767px){.hero{grid-template-columns:1fr}.hero .photo{min-height:300px}.hero .panel-g{padding:40px 20px}.hero h1{font-size:3.4rem}.btn-outline{font-size:1.35rem}}
-
 section{padding:64px 0;position:relative}
-section[data-wave]{padding-top:92px}
 section.gray{background:var(--soft)}
 section.black{background:var(--black);color:#aaa}
 section.black h2,section.black h3{color:#fff}
-.amp{font-family:Georgia,serif;font-style:italic;font-weight:400;text-transform:none}
-.sec-title{text-align:center;font-size:1.25rem;margin-bottom:32px}
 .page-head{background:var(--plum);color:#fff;padding:40px 0}
 .page-head h1{color:#fff;margin:0;font-size:3.2rem}
 .page-head p{margin:.2em 0 0;color:#e8d8df;font-size:.9rem}
@@ -213,36 +190,6 @@ section.black h2,section.black h3{color:#fff}
 .filters button{font:inherit;font-size:.78rem;text-transform:uppercase;padding:6px 14px;border:1px solid var(--line);background:#fff;cursor:pointer}
 .filters button[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}
 .empty{padding:22px;text-align:left;color:#888;font-size:.85rem}
-
-/* series blocks */
-.series-logo{max-width:min(640px,100%);margin:0 auto 18px}
-.series-links{display:flex;gap:8px;justify-content:center;margin-bottom:20px}
-.series-links a{background:#fff;color:#333;font-size:.75rem;padding:4px 10px;text-decoration:none;border-radius:2px}
-/* Onyx Downtown and National Theatre Live: posters three across, as many rows as needed (two across on phones) */
-.films{display:flex;flex-wrap:wrap;justify-content:center;gap:48px 36px;max-width:1020px;margin:36px auto 64px}
-.more{text-align:center;margin:36px 0 10px}
-.films+.more{margin:-24px 0 60px}
-.more .btn{font-family:var(--body);font-size:.85rem;padding:12px 30px;cursor:pointer}
-.black .more .btn{background:#fff;color:var(--dark);border-color:#fff}.black .more .btn:hover{background:var(--plum);border-color:var(--plum);color:#fff}
-.none-yet{text-align:center;margin:28px 0 40px}
-.film-card{width:calc((100% - 72px)/3);color:#bbb;text-align:center;text-decoration:none}
-.film-card .pic{aspect-ratio:2/3;overflow:hidden;border-radius:4px;background:#1c1c1c;transition:transform .4s ease-in-out}
-#series-nt-live .pic{aspect-ratio:874/1240} /* National Theatre Live posters are a little wider; their lettering runs close to the edge */
-.film-card img{width:100%;height:100%;object-fit:contain}
-.film-card:hover .pic{transform:scale(1.03)} /* the whole poster grows, so its edges stay in view */
-.film-card h4{color:#fff;font-size:1.4rem;margin:18px 0 6px}
-.film-card p{margin:0;font-size:.9rem;line-height:1.6}.film-card span{display:block}
-@media(max-width:767px){.films{gap:32px 16px;margin:28px auto 44px}.film-card{width:calc((100% - 16px)/2)}.film-card h4{font-size:1.1rem;margin-top:12px}.film-card p{font-size:.78rem}}
-.poster{max-width:min(1020px,100%);margin:20px auto 0}
-
-/* news */
-.callout .btn{background:var(--plum);border-color:var(--plum);flex:none}.callout .btn:hover{background:var(--dark);border-color:var(--dark)}
-@media(max-width:560px){.callout{flex-direction:column;align-items:flex-start}}
-.news-links{text-align:center;font-size:.9rem}.news-links p{margin:.4em 0}.news-links a{color:var(--dark);text-decoration:none}
-.callout{background:linear-gradient(to right,var(--violet),var(--violet-2));color:#fff;padding:22px 30px;border-radius:3px;display:flex;justify-content:space-between;align-items:center;gap:20px;margin:36px 0;font-size:.85rem}
-.ig{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.ig a{display:block;aspect-ratio:1;background:#ddd}
-@media(max-width:700px){.ig{grid-template-columns:repeat(2,1fr)}}
 
 /* calendar: the auditorium with the house lights down. Colours come from the hall's murals: night sky, gold moon, red seats */
 .house{--night:#1f2036;--gold:#f2bd4e;--cream:#f6efe4;--dim:#c5bccb;--edge:rgba(255,255,255,.14);background:linear-gradient(var(--night),var(--plum));color:var(--cream)}
@@ -360,6 +307,89 @@ section.black h2,section.black h3{color:#fff}
   .act{grid-template-columns:minmax(0,1fr);gap:16px}.act .pic img{max-height:280px}
   .agenda article{grid-template-columns:52px 78px minmax(0,1fr);gap:8px 14px;align-items:start}.agenda .pic img{max-width:78px;max-height:110px}
   .agenda time{font-size:.85rem}.agenda time b{font-size:2rem}.agenda h4{font-size:1.15rem}.agenda .cal-acts{grid-column:3}
+}
+
+.more{text-align:center;margin:36px 0 10px}
+.more .btn{font-family:var(--body);font-size:.85rem;padding:12px 30px;cursor:pointer}
+
+/* home: the view from the stage with the next three shows, the slider, the films, the murals, and a cream panel for planning a visit */
+.home [id]{scroll-margin-top:24px}
+.home{background:var(--night)}
+.home p{margin:0}
+.marquee{position:relative;isolation:isolate;display:flex;min-height:clamp(620px,86vh,820px)}
+.marquee .cover{z-index:-2;height:min(100%,max(600px,70vh));object-position:50% 30%}
+.marquee::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(20,20,36,.5),transparent 22%),linear-gradient(transparent 38%,rgba(31,32,54,.84) 66%,var(--night) 78%)}
+.marquee .wrap{width:100%;align-self:flex-end;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px 72px;align-items:end;padding-top:110px;padding-bottom:34px}
+.welcome h1{font-size:clamp(3.3rem,8.4vw,7rem);line-height:1;margin:0 0 18px;letter-spacing:-.01em;text-shadow:0 2px 30px rgba(20,20,36,.6)}
+.welcome p{font-size:1.1rem;line-height:1.6;max-width:44ch}
+.soon h2{font-size:1.15rem;margin:0;color:var(--gold)}
+.soon-list{min-height:246px}
+.soon ul{list-style:none;margin:0;padding:0}
+.soon li{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:82px;padding:10px 0;border-bottom:1px solid var(--edge)}
+.soon li p{color:var(--cream);font-size:.95rem}
+.soon h3{font-size:1.45rem;margin:0}
+.soon .tix{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:3px;background:var(--gold);color:#22182a;font-weight:700;font-size:.9rem;text-decoration:none;transition:background .25s}.soon .tix:hover{background:#ffd57d}
+.soon .all,.up-head a{display:inline-block;padding:9px 0;color:var(--gold);text-underline-offset:4px}
+.home .up{background:linear-gradient(var(--night),var(--plum));padding-top:56px}
+.screen{background:linear-gradient(var(--plum),#1b1a2b 420px);padding-bottom:84px}
+.shelf+.shelf{margin-top:72px}
+.shelf-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px 32px;align-items:center;margin-bottom:26px}
+.shelf-head h2{margin:0}
+.shelf-head img{width:auto;height:84px}
+.shelf-head .lit{mix-blend-mode:screen;margin-left:-14px} /* the logo is a white-on-black picture: this drops the black */
+.shelf-head p{font-size:1.1rem;max-width:40ch;text-wrap:balance}
+.shelf-head .cal-acts{margin:0}
+.films{list-style:none;display:flex;gap:24px;margin:0;padding:4px;margin:-4px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:4px;scrollbar-width:none}
+.film-card{flex:0 0 calc((100% - 5*24px)/5.5);scroll-snap-align:start;display:flex;flex-direction:column}
+.film-card>a:first-child{flex:1;color:var(--cream);text-decoration:none}
+.film-card .pic{display:block;aspect-ratio:2/3;overflow:hidden;border-radius:4px;background:#14141f}
+#series-nt-live .pic{aspect-ratio:874/1240} /* National Theatre Live posters are a little wider; their lettering runs close to the edge */
+.film-card img{width:100%;height:100%;object-fit:contain;transition:transform .4s ease-in-out}
+.film-card .t{display:block;margin:14px 0 4px;color:var(--gold);font-size:.95rem;line-height:1.5}.film-card .t span{display:block}
+.film-card h3{font-size:1.25rem;margin:0}
+.film-card a:hover h3{text-decoration:underline;text-underline-offset:4px}
+.film-card .get{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;color:var(--cream);font-size:.95rem;text-underline-offset:4px}
+.films-nav{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}.films-nav[hidden]{display:none}
+.turn:disabled{opacity:.3;cursor:default;background:none}
+.ahead{margin-top:76px}
+.ahead h2{font-size:clamp(1.6rem,3.4vw,2.2rem);margin-bottom:18px}
+#home-months ul{list-style:none;display:flex;flex-wrap:wrap;margin:0;padding:0;gap:10px}
+#home-months li{flex:1 1 150px}
+#home-months li a{display:block;padding:16px 18px;border-radius:3px;background:rgba(255,255,255,.09);color:var(--dim);font-size:.95rem;text-decoration:none;transition:background .25s}
+#home-months li a:hover{background:rgba(255,255,255,.18)}
+#home-months b{display:block;font:400 1.5rem/1.3 var(--head);text-transform:uppercase;color:var(--cream)}
+#home-months p a{color:var(--cream)}
+.inside{padding:0;background:#1b1a2b}
+.inside>img{width:100%;height:min(54vw,780px);object-fit:cover;object-position:50% 60%;-webkit-mask:linear-gradient(transparent,#000 22%,#000 66%,transparent);mask:linear-gradient(transparent,#000 22%,#000 66%,transparent)}
+.inside .wrap{position:relative;margin-top:-64px;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 56px;padding-bottom:88px}
+.inside h2{font-size:clamp(2.6rem,6.4vw,5rem);line-height:1.05;margin:0}
+.home .lead{font-size:1.15rem;line-height:1.6}
+.plan{background:var(--cream);color:#3a3240;padding:80px 0}
+.plan .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px 72px;align-items:center}
+.plan h2{color:var(--plum);font-size:clamp(2rem,4vw,3rem);margin-bottom:20px}
+.plan :focus-visible{outline-color:#1f6fae}
+.plan dl{margin:0;font-size:1rem}
+.plan dl div{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid #d9cdbf}
+.plan dt{font:700 1.1rem/1.5 var(--head);text-transform:uppercase;color:var(--plum)}
+.plan dd{margin:0}.plan dd a{font-weight:700;text-underline-offset:3px}
+.plan figure{margin:0}.plan figure img{width:100%;border-radius:4px}
+.plan figcaption{margin-top:8px;font-size:.8rem}.plan figcaption a{color:inherit}
+#ig{grid-column:1/-1}#ig:empty{display:none}#ig h2{font-size:1.4rem}#ig h2 a{color:inherit}
+@media(max-width:1000px){.film-card{flex-basis:calc((100% - 3*24px)/3.5)}.shelf-head{grid-template-columns:auto minmax(0,1fr)}.shelf-head .cal-acts{grid-column:1/-1}}
+@media(max-width:860px){.marquee .wrap,.inside .wrap,.plan .wrap{grid-template-columns:minmax(0,1fr)}.marquee .wrap{padding-top:340px}.marquee::after{background:linear-gradient(rgba(20,20,36,.5),transparent 130px),linear-gradient(transparent 220px,rgba(31,32,54,.86) 430px,var(--night) 600px)}}
+@media(max-width:767px){
+  .marquee{min-height:0}.marquee .cover{height:520px;object-position:50% 0}
+  .marquee::after{background:linear-gradient(rgba(20,20,36,.55),transparent 120px),linear-gradient(transparent 120px,rgba(31,32,54,.8) 360px,var(--night) 520px)}
+  .marquee .wrap{padding-top:250px;padding-bottom:10px;gap:28px}
+  .welcome h1{margin-bottom:12px}.welcome p{font-size:1rem}
+  .soon h3{font-size:1.25rem}
+  .home .up{padding:44px 0 52px}.screen{padding:52px 0 60px}
+  .shelf+.shelf{margin-top:52px}
+  .shelf-head{grid-template-columns:minmax(0,1fr);margin-bottom:20px}.shelf-head img{height:72px}.shelf-head p{font-size:1rem}
+  .films{gap:16px;margin:0 -20px;padding:4px 20px;scroll-padding:20px}.film-card{flex-basis:42vw}.film-card h3{font-size:1.1rem}.films-nav{display:none}
+  .ahead{margin-top:48px}#home-months li{flex-basis:calc(50% - 10px)}
+  .inside>img{height:78vw}.inside .wrap{margin-top:-34px;padding-bottom:60px}
+  .plan{padding:52px 0}.plan dl div{grid-template-columns:minmax(0,1fr);gap:2px}
 }
 
 /* contact: the same darkened house as the calendar, then the building, the view from the stage, and a cream panel for giving */
@@ -512,14 +542,9 @@ footer .county p{margin:0;font-size:.85rem}
 .deep .signup input{padding:14px 12px;border-color:#666;background:#111}
 
 /* instagram feed */
-.ig-head{display:flex;gap:16px;align-items:center;margin:30px 0 14px}
-.ig-head img{width:56px;height:56px;object-fit:contain}
-.ig-head h3{margin:0;font-size:1.1rem}.ig-head p{margin:0;font-size:.82rem}
-.ig a{position:relative;overflow:hidden}
+.ig{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}@media(max-width:700px){.ig{grid-template-columns:repeat(3,1fr)}}
+.ig a{display:block;aspect-ratio:1;background:#ddd;position:relative;overflow:hidden}
 .ig a.video::after{content:"";position:absolute;left:50%;top:50%;width:0;height:0;border-left:22px solid rgba(255,255,255,.9);border-top:14px solid transparent;border-bottom:14px solid transparent;transform:translate(-40%,-50%);filter:drop-shadow(0 0 4px rgba(0,0,0,.5))}
-.ig a span{position:absolute;inset:0;background:rgba(36,38,59,.85);color:#fff;font-size:.8rem;padding:14px;opacity:0;transition:opacity .2s;display:flex;align-items:center;text-align:center}
-.ig a:hover span,.ig a:focus-visible span{opacity:1}
-.ig-btns{display:flex;gap:8px;justify-content:center;margin-top:16px}
 
 :focus-visible{outline:3px solid #1f86cc;outline-offset:2px}
 /* visitors who ask their device for less motion get none of the movement */

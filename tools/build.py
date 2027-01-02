@@ -305,7 +305,7 @@ def main():
                  "sameAs": ["https://www.facebook.com/nevadatheatre", "https://www.instagram.com/nevadatheatre"]}]})
         page = set_head(page, head_tags(title, desc, url, absolute(DEFAULT_IMAGE, site), extra))
         for target, old, new in (("events.html", '<div class="empty">Loading…</div>', links or '<div class="empty">No events found.</div>'),
-                                 ("index.html", '<div id="events-list"></div>', f'<div id="events-list">{links}</div>'),
+                                 ("index.html", '<div id="home-months"></div>', f'<div id="home-months">{links}</div>'),
                                  ("calendar.html", '<div id="cal-list"></div>', f'<div id="cal-list">{links}</div>'),
                                  ("gallery.html", '<div class="wrap shots" id="gallery-full"></div>', f'<div class="wrap shots" id="gallery-full">{photos}</div>')):
             if name == target:

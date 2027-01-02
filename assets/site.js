@@ -19,8 +19,8 @@ const SITE = {
 
 const ONYX_CALENDAR = "https://www.theonyxtheatre.com/onyx-downtown-monthly-calendar/";
 const NAV = [ // page, label, dropdown
-  ["index.html", "Nevada Theatre", [["index.html", "Home"], ["index.html#upcoming-events", "Upcoming Events"], ["index.html#news-and-updates", "News & Updates"], ["gallery.html", "Gallery"], ["index.html#list-of-events", "List of Events"]]],
-  ["events.html", "Events", [["events.html", "All Events"], ["index.html#list-of-events", "List of Upcoming Events"], ["index.html#onyx-downtown", "Onyx Downtown"], [ONYX_CALENDAR, "Onyx Downtown Monthly Calendar"], ["index.html#nt-live", "National Theatre Live"]]],
+  ["index.html", "Nevada Theatre", [["index.html", "Home"], ["index.html#upcoming-events", "Upcoming Events"], ["index.html#visit", "Plan Your Visit"], ["gallery.html", "Gallery"]]],
+  ["events.html", "Events", [["events.html", "All Events"], ["index.html#onyx-downtown", "Onyx Downtown"], [ONYX_CALENDAR, "Onyx Downtown Monthly Calendar"], ["index.html#nt-live", "National Theatre Live"]]],
   ["calendar.html", "Calendar", [["calendar.html", "Calendar of Events"], [ONYX_CALENDAR, "Onyx Downtown Monthly Calendar"]]],
   ["contact.html", "Contact", [["contact.html", "Contact Us"], ["contact.html#rentals", "Rental Information"], ["contact.html#donate", "Donate"]]]
 ];
@@ -88,7 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-form]").forEach(el => { el.innerHTML = el.dataset.form === "donate" ? donateForm() : newsletterForm(); });
   document.querySelector(".skip").addEventListener("click", e => { e.preventDefault(); const m = document.getElementById("main"); if (m) { m.focus(); m.scrollIntoView(); } });
   document.addEventListener("click", e => { const b = e.target.closest("[data-poster]"); if (b) lightbox([{ image: b.dataset.poster, caption: b.dataset.title, alt: b.dataset.title + " poster" }]); });
-  menu(); toTop(); waves();
+  menu(); toTop();
   document.querySelectorAll(".fade").forEach(el => whenSeen(el, .5));
   const page = document.body.dataset.page;
   if (PAGES[page]) PAGES[page]();
@@ -124,9 +124,6 @@ function toTop() {
   const b = document.querySelector(".to-top"), show = () => b.classList.toggle("on", scrollY > 500);
   b.addEventListener("click", () => scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" }));
   addEventListener("scroll", show, { passive: true }); show();
-}
-function waves() { // the layered hills along the top edge of a section
-  document.querySelectorAll("section[data-wave]").forEach(s => s.insertAdjacentHTML("afterbegin", `<div class="wave" aria-hidden="true"><svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path opacity=".33" d="M473,67.3c-203.9,88.3-263.1-34-320.3,0C66,119.1,0,59.7,0,59.7V0h1000v59.7c0,0-62.1,26.1-94.9,29.3c-32.8,3.3-62.8-12.3-75.8-22.1C806,49.6,745.3,8.7,694.9,4.7S492.4,59,473,67.3z"/><path opacity=".66" d="M734,67.3c-45.5,0-77.2-23.2-129.1-39.1c-28.6-8.7-150.3-10.1-254,39.1s-91.7-34.4-149.2,0C115.7,118.3,0,39.8,0,39.8V0h1000v36.5c0,0-28.2-18.5-92.1-18.5C810.2,18.1,775.7,67.3,734,67.3z"/><path d="M766.1,28.9c-200-57.5-266,65.5-395.1,19.5C242,1.8,242,5.4,184.8,20.6C128,35.8,132.3,44.9,89.9,52.5C28.6,63.7,0,0,0,0h1000c0,0-9.9,40.9-83.6,48.1S829.6,47,766.1,28.9z"/></svg></div>`));
 }
 function slider(el, cards, tabs) { // one show at a time; moves on every 7 seconds and loops. tabs: [small picture, date, title] of each show, to jump straight to it
   const n = cards.length;
@@ -243,9 +240,23 @@ function erow({ e, p }) { // list row: one per performance
     <div class="foot"><a class="btn small" href="${evUrl(e)}" aria-label="View Detail: ${esc(e.title)}">View Detail</a></div></article>`;
 }
 function film(e) { // Onyx Downtown and National Theatre Live: a movie poster with its title and showtimes underneath
-  const times = upcomingPerfs(e).map(p => `<span>${p.at.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })} ·&nbsp;${fmtTime(p.at).toLowerCase().replace(" ", "&nbsp;")}</span>`).join("");
-  return `<a class="film-card" href="${evUrl(e)}"><div class="pic"><img ${picSet(evImg(e), "(max-width:767px) 50vw, 320px")} alt="" loading="lazy"></div><h4>${esc(e.title)}</h4><p>${times}</p></a>`;
+  const ps = upcomingPerfs(e), times = ps.slice(0, 3).map(p => `<span>${p.at.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}, ${fmtTime(p.at).toLowerCase().replace(" ", "&nbsp;")}</span>`).join("");
+  return `<li class="film-card"><a href="${evUrl(e)}"><span class="pic"><img ${picSet(evImg(e), "(max-width:767px) 44vw, 220px")} alt="" loading="lazy"></span><span class="t">${times}${ps.length > 3 ? `<span>and ${ps.length - 3} more</span>` : ""}</span><h3>${esc(e.title)}</h3></a>${e.tickets ? `<a class="get" href="${esc(e.tickets)}" target="_blank" rel="noopener" aria-label="Tickets: ${esc(e.title)}">Tickets</a>` : ""}</li>`;
 }
+function shelf(el, cards) { // one row of posters that slides sideways: swipe it, or use the arrows
+  const arrow = d => `<button type="button" class="turn" data-d="${d}" aria-label="${d < 0 ? "Earlier" : "Later"} films"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? "M15 4l-8 8 8 8" : "M9 4l8 8-8 8"}"/></svg></button>`;
+  const box = document.createElement("template"); box.innerHTML = `<ul class="films">${cards.join("")}</ul><div class="films-nav">${arrow(-1)}${arrow(1)}</div>`; // a template fetches nothing
+  if ("IntersectionObserver" in window) { // fetch each poster shortly before it is seen; the browser's own lazy loading starts a few screens too early
+    const io = new IntersectionObserver(es => es.forEach(({ target: m, isIntersecting }) => { if (isIntersecting) { io.unobserve(m); m.srcset = m.dataset.srcset; m.src = m.dataset.src; } }), { rootMargin: "500px 300px" });
+    box.content.querySelectorAll("img").forEach(m => { m.dataset.src = m.getAttribute("src"); m.dataset.srcset = m.getAttribute("srcset") || ""; m.removeAttribute("src"); m.removeAttribute("srcset"); io.observe(m); });
+  }
+  el.replaceChildren(box.content);
+  const row = el.querySelector(".films"), [back, on] = el.querySelectorAll(".turn");
+  const show = () => { const end = row.scrollWidth - row.clientWidth; el.lastChild.hidden = end < 2; back.disabled = row.scrollLeft < 2; on.disabled = row.scrollLeft > end - 2; };
+  el.lastChild.addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b) row.scrollBy({ left: b.dataset.d * row.clientWidth * .8, behavior: calm() ? "auto" : "smooth" }); });
+  row.addEventListener("scroll", show, { passive: true }); addEventListener("resize", show); show();
+}
+const nearDay = d => { const n = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - today0()) / 864e5); return n === 0 ? (d.getHours() < 17 ? "Today" : "Tonight") : n === 1 ? "Tomorrow" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); };
 function monthGroups(rows) {
   let html = "", cur = "";
   rows.forEach(r => { const m = r.p.at.toLocaleDateString("en-US", { month: "long", year: "numeric" }); if (m !== cur) { html += `${cur ? "</div>" : ""}<div class="divider"><h2>${m}</h2></div><div class="elist">`; cur = m; } html += erow(r); });
@@ -253,12 +264,12 @@ function monthGroups(rows) {
 }
 
 const SHOT = "(max-width:1236px) calc(100vw - 40px), 1196px"; // width of the large gallery photos
-const LIST_STEP = 10, POSTER_STEP = 6; // how many events / posters show before "Load More", and how many each press adds
+const LIST_STEP = 10; // how many events show before "Load More", and how many each press adds
 function loadMore(el, items, step, render) {
   let n = step;
   const draw = from => {
     el.innerHTML = render(items.slice(0, n)) + (n < items.length ? `<div class="more"><button class="btn" type="button">Load More</button></div>` : "");
-    if (from) { const added = [...el.querySelectorAll(".erow,.film-card")].slice(from); added.forEach(x => x.classList.add("fresh")); const a = added[0] && (added[0].matches("a") ? added[0] : added[0].querySelector("h3 a")); if (a) a.focus({ preventScroll: true }); }
+    if (from) { const added = [...el.querySelectorAll(".erow")].slice(from); added.forEach(x => x.classList.add("fresh")); const a = added[0] && added[0].querySelector("h3 a"); if (a) a.focus({ preventScroll: true }); }
     const b = el.querySelector(".more button"); if (b) b.onclick = () => { const was = n; n += step; draw(was); };
   };
   draw(0);
@@ -276,25 +287,29 @@ const PAGES = {
   },
 
   async home() {
-    const all = await loadEvents();
-    const rows = upcomingRows(all.filter(e => e.series === "nevada-theatre"));
-    const up = document.getElementById("upcoming");
-    const shows = [...new Set(rows.map(r => r.e))].slice(0, 10);
+    document.getElementById("watch-film").addEventListener("click", () => lightbox([{ video: SITE.film }]));
+    const all = await loadEvents(), now = new Date();
+    // the next three shows, from every series, each with its own ticket button
+    const coming = upcomingRows(all).filter(r => r.p.at > now), next = [...new Map(coming.map(r => [r.e, r]).reverse()).values()].reverse().slice(0, 3);
+    document.querySelector(".soon-list").innerHTML = next.length ? `<ul>${next.map(({ e, p }) => `<li><div><p>${nearDay(p.at)}, ${fmtTime(p.at).toLowerCase()}</p><h3><a href="${evUrl(e)}">${esc(e.title)}</a></h3></div>${e.tickets ? `<a class="tix" href="${esc(e.tickets)}" target="_blank" rel="noopener" aria-label="Tickets: ${esc(e.title)}">Tickets</a>` : /^free/i.test(e.price || "") ? "<span>Free</span>" : ""}</li>`).join("")}</ul>` : "<p>New shows are being booked. Check back soon.</p>";
+
+    const shows = [...new Set(upcomingRows(all.filter(e => e.series === "nevada-theatre")).map(r => r.e))].slice(0, 10), up = document.getElementById("upcoming");
     if (shows.length) slider(up, shows.map(ucard), shows.map(e => [poster(evImg(e), "110px", 84), upcomingPerfs(e)[0].at.toLocaleDateString("en-US", { month: "short", day: "numeric" }), e.title]));
     else up.innerHTML = `<div class="empty">New shows are being booked. Check back soon or subscribe to our newsletter.</div>`;
     for (const s of ["onyx-downtown", "nt-live"]) {
-      const el = document.getElementById("series-" + s); if (!el) continue;
-      const r = upcomingRows(all.filter(e => e.series === s));
-      if (r.length) loadMore(el, [...new Set(r.map(x => x.e))], POSTER_STEP, x => `<div class="films">${x.map(film).join("")}</div>`);
-      else el.innerHTML = `<p class="none-yet">New screenings are on the way. Check back soon.</p>`;
+      const el = document.getElementById("series-" + s), films = [...new Set(upcomingRows(all.filter(e => e.series === s)).map(r => r.e))];
+      if (films.length) shelf(el, films.map(film)); else el.innerHTML = `<p>New screenings are on the way. Check back soon.</p>`;
     }
-    try {
+
+    // every month that still has shows, each opening the calendar there
+    const months = new Map(); coming.forEach(r => { const k = r.p.date.slice(0, 7); months.set(k, (months.get(k) || 0) + 1); });
+    document.getElementById("home-months").innerHTML = `<ul>${[...months].map(([k, n]) => `<li><a href="calendar.html#${k}"><b>${toDate(k + "-01").toLocaleDateString("en-US", { month: "long" })}</b>${n} ${n === 1 ? "showing" : "showings"}</a></li>`).join("")}</ul>`;
+
+    try { // Instagram: only while the posts are recent, so old "see you tomorrow" posts never greet a visitor
       const ig = await (await fetch("data/instagram.json", { cache: "no-cache" })).json();
-      const el = document.getElementById("ig");
-      if (el && ig.posts.length) el.innerHTML = `<div class="ig-head"><img width="340" height="156" src="${IMG}2021/09/nevada-theatre-header.png" alt=""><div><h3>${esc(ig.profile.username)}</h3><p>${esc(ig.profile.bio)}</p></div></div>
-        <div class="ig">${ig.posts.slice(0, 8).map(p => `<a class="${p.video ? "video" : ""}" href="${esc(p.url)}" target="_blank" rel="noopener">${poster(p.image, "min(50vw, 300px)", 300)}<span>${esc(p.caption)}</span></a>`).join("")}</div>`;
+      if (ig.posts.length && ig.posts[0].date && now - toDate(ig.posts[0].date) < 60 * 864e5) document.getElementById("ig").innerHTML = `<h2><a href="${SITE.instagram}" target="_blank" rel="noopener">@${esc(ig.profile.username)} on Instagram</a></h2>
+        <div class="ig">${ig.posts.slice(0, 6).map(p => `<a class="${p.video ? "video" : ""}" href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="${esc(p.caption || "Instagram post")}">${poster(p.image, "min(33vw, 190px)", 190)}</a>`).join("")}</div>`;
     } catch (_) {}
-    loadMore(document.getElementById("events-list"), upcomingRows(all), LIST_STEP, x => monthGroups(x) || `<div class="empty">No event found!</div>`);
     const jump = /^#[\w-]+$/.test(location.hash) && document.querySelector(location.hash); // the page grew while loading: land on the section asked for
     if (jump) jump.scrollIntoView({ behavior: "instant" });
   },
