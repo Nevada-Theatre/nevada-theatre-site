@@ -317,8 +317,8 @@ section.black h2,section.black h3{color:#fff}
 .home{background:var(--night)}
 .home p{margin:0}
 .marquee{position:relative;isolation:isolate;display:flex;min-height:clamp(620px,86vh,820px)}
-.marquee .cover{z-index:-2;object-position:50% 22%}
-.marquee::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(20,20,36,.5),transparent 22%),linear-gradient(transparent 30%,rgba(31,32,54,.86) 72%,var(--night))}
+.marquee .cover{z-index:-2;height:min(100%,max(600px,70vh));object-position:50% 30%}
+.marquee::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(20,20,36,.5),transparent 22%),linear-gradient(transparent 38%,rgba(31,32,54,.84) 66%,var(--night) 78%)}
 .marquee .wrap{width:100%;align-self:flex-end;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px 72px;align-items:end;padding-top:110px;padding-bottom:34px}
 .welcome h1{font-size:clamp(3.3rem,8.4vw,7rem);line-height:1;margin:0 0 18px;letter-spacing:-.01em;text-shadow:0 2px 30px rgba(20,20,36,.6)}
 .welcome p{font-size:1.1rem;line-height:1.6;max-width:44ch}
@@ -376,7 +376,7 @@ section.black h2,section.black h3{color:#fff}
 .plan figcaption{margin-top:8px;font-size:.8rem}.plan figcaption a{color:inherit}
 #ig{grid-column:1/-1}#ig:empty{display:none}#ig h2{font-size:1.4rem}#ig h2 a{color:inherit}
 @media(max-width:1000px){.film-card{flex-basis:calc((100% - 3*24px)/3.5)}.shelf-head{grid-template-columns:auto minmax(0,1fr)}.shelf-head .cal-acts{grid-column:1/-1}}
-@media(max-width:860px){.marquee .wrap,.inside .wrap,.plan .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.marquee .wrap,.inside .wrap,.plan .wrap{grid-template-columns:minmax(0,1fr)}.marquee .wrap{padding-top:340px}.marquee::after{background:linear-gradient(rgba(20,20,36,.5),transparent 130px),linear-gradient(transparent 220px,rgba(31,32,54,.86) 430px,var(--night) 600px)}}
 @media(max-width:767px){
   .marquee{min-height:0}.marquee .cover{height:520px;object-position:50% 0}
   .marquee::after{background:linear-gradient(rgba(20,20,36,.55),transparent 120px),linear-gradient(transparent 120px,rgba(31,32,54,.8) 360px,var(--night) 520px)}
