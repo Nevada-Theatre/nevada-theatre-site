@@ -105,6 +105,15 @@ def run_text(e, perfs):
     if a.date() == b.date(): return " · ".join(nice(a))
     return f"{a.strftime('%b %-d')} – {b.strftime('%b %-d, %Y')}"
 
+def plain_listing(e, today):
+    """One show as plain text and links: every date still to come, the price and the ticket link. Read by search engines and AI assistants, which may not run the page scripts."""
+    left = sorted((p for p in e["performances"] if when(p).date() >= today), key=lambda p: (p["date"], p.get("time", "")))
+    dates = "; ".join(f"{nice(when(p))[0]}, {times(p)}" + (f" ({p['note']})" if p.get("note") else "") for p in left)
+    v = venue_of(e)
+    away = "" if v is DEFAULT_VENUE else f", at {v['name']}, {venue_line(v)}"
+    return (f'<p><a href="events/{esc(e["id"])}/">{esc(full_title(e))}</a>{esc(away)}: {esc(dates)}.' + (f' {esc(e["price"])}.' if e.get("price") else "") +
+            (f' <a href="{esc(e["tickets"])}">Tickets for {esc(e["title"])}</a>' if e.get("tickets") else "") + "</p>")
+
 def absolute(url, site):
     return url if re.match(r"https?://", url or "") else f"{site}/{(url or '').lstrip('/')}"
 
@@ -340,8 +349,7 @@ def main():
     js.write_text(src.replace("const PRETTY_EVENT_URLS = false;", "const PRETTY_EVENT_URLS = true;", 1).replace("const PICS = {};", f"const PICS = {json.dumps(pics, separators=(',', ':'))};", 1))
 
     # head tags on the main pages; plain links to every upcoming show, which the page scripts then replace
-    links = "".join(f'<p><a href="events/{esc(e["id"])}/">{esc(full_title(e))}</a>: {esc(run_text(e, sorted(e["performances"], key=lambda p: (p["date"], p.get("time", "")))))}</p>'
-                    for e in events if upcoming(e))
+    links = "".join(plain_listing(e, today) for e in events if upcoming(e))
     photos = "".join(f'<figure><img src="{esc(p["image"])}" alt="{esc(p.get("alt") or p.get("caption") or NAME)}" loading="lazy">' + (f'<figcaption>{esc(p["caption"])}</figcaption>' if p.get("caption") else "") + "</figure>"
                      for p in json.loads((ROOT / "data" / "gallery.json").read_text())["photos"])
     for name, (title, desc) in PAGES.items():

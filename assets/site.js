@@ -405,12 +405,13 @@ const PAGES = {
     const pic = (e, sizes) => enlarge(e, "pic", `<img ${picSet(evImg(e), sizes)} alt="" loading="lazy">`);
 
     const cell = (d, x, i) => {
-      const today = +d === +day0, cls = `day${d.getMonth() !== month.getMonth() ? " out" : ""}${today ? " today" : ""}${d < day0 ? " gone" : ""}`, num = `<span class="num"><b>${d.getDate()}</b>${today ? "<i>Today</i>" : ""}</span>`;
+      const today = +d === +day0, cls = `day${d.getMonth() !== month.getMonth() ? " out" : ""}${today ? " today" : ""}${d < day0 ? " gone" : ""}`, num = `<span class="num"><b>${d.getDate()}</b>${today ? " <i>Today</i>" : ""}</span>`;
       if (!x) return `<div class="${cls}">${d.getMonth() !== month.getMonth() ? "" : num}</div>`;
-      const label = `${d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}: ${x.shows.map(s => `${s.e.title}, ${times(s.perfs).replace(/&nbsp;/g, " ").replace("&amp;", "and")}`).join("; ")}`;
+      // the label says what the square shows, in the same order, so "click" by voice finds it too
+      const label = `${d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}${today ? ", today" : ""}: ${x.shows.map(s => `${s.e.title}, ${times(s.perfs).replace(/&nbsp;/g, " ").replace("&amp;", "&")}`).join("; ")}`;
       return `<button type="button" class="${cls} on" style="--i:${i}" data-day="${x.date}" aria-expanded="false" aria-label="${esc(label)}">${num}
-        <span class="pics">${x.shows.map(s => `<span>${poster(evImg(s.e), "170px", 176, [767, 62])}</span>`).join("")}${x.shows.length > 1 ? `<span class="more-shows">+${x.shows.length - 1}</span>` : ""}</span>
-        ${x.shows.map(s => `<span class="show"><strong>${esc(s.e.title)}</strong>${dot(s.e)}${times(s.perfs)}</span>`).join("")}</button>`;
+        <span class="pics">${x.shows.map(s => `<span>${poster(evImg(s.e), "170px", 176, [767, 62])}</span>`).join("")}${x.shows.length > 1 ? `<span class="more-shows" data-n="+${x.shows.length - 1}"></span>` : ""}</span>
+        ${x.shows.map(s => `<span class="show"><strong>${esc(s.e.title)}</strong> ${dot(s.e)}${times(s.perfs)}</span>`).join(" ")}</button>`;
     };
     const act = ({ e, perfs }) => {
       const rest = upcomingPerfs(e).filter(p => p.date !== perfs[0].date);
@@ -420,8 +421,8 @@ const PAGES = {
         ${rest.length ? `<p>Also ${rest.slice(0, 4).map(p => `${p.at.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}, ${clock(p)}`).join("; ")}${rest.length > 4 ? `; and ${rest.length - 4} more` : ""}</p>` : ""}
         ${perfs.every(over) ? "<p>This show has passed.</p>" : ""}${acts(e, perfs, true)}</div></div>`;
     };
-    const row = x => x.shows.map(({ e, perfs }) => `<article class="${x.at < day0 ? "gone" : ""}"><time datetime="${x.date}">${x.at.toLocaleDateString("en-US", { weekday: "short" })}<b>${x.at.getDate()}</b>${x.at.toLocaleDateString("en-US", { month: "short" })}</time>${pic(e, "110px")}
-      <div><h4><a href="${evUrl(e)}">${esc(e.title)}</a></h4><p class="t">${perfs.map(p => clock(p) + (p.note ? ` (${esc(p.note)})` : "")).join(", ")}</p><p>${dot(e)}${esc(e.presenter || seriesLabel(e))}</p></div>${acts(e, perfs)}</article>`).join("");
+    const row = (x, h = "h4") => x.shows.map(({ e, perfs }) => `<article class="${x.at < day0 ? "gone" : ""}"><time datetime="${x.date}">${x.at.toLocaleDateString("en-US", { weekday: "short" })}<b>${x.at.getDate()}</b>${x.at.toLocaleDateString("en-US", { month: "short" })}</time>${pic(e, "110px")}
+      <div><${h}><a href="${evUrl(e)}">${esc(e.title)}</a></${h}><p class="t">${perfs.map(p => clock(p) + (p.note ? ` (${esc(p.note)})` : "")).join(", ")}</p><p>${dot(e)}${esc(e.presenter || seriesLabel(e))}</p></div>${acts(e, perfs)}</article>`).join("");
 
     const show = (date, focus) => { // open a day under its week, or close it
       const old = cal.querySelector(".stage"); if (old) old.remove();
@@ -441,7 +442,7 @@ const PAGES = {
       const last = days.length && days[days.length - 1].at > now ? days[days.length - 1].at : now, tabs = [];
       for (let d = new Date(now.getFullYear(), now.getMonth(), 1); d <= last; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) tabs.push(d);
       months.innerHTML = tabs.map(d => { const n = days.filter(x => key(x.at) === key(d)).reduce((s, x) => s + x.shows.reduce((a, y) => a + y.perfs.length, 0), 0);
-        return `<button type="button" data-m="${key(d)}" aria-pressed="${!q && key(d) === key(month)}" aria-label="${long(d)}, ${n || "no"} ${n === 1 ? "show" : "shows"}">${d.toLocaleDateString("en-US", { month: "short" })}<small>${n ? `${n} ${n === 1 ? "show" : "shows"}` : "None yet"}</small></button>`; }).join("");
+        return `<button type="button" data-m="${key(d)}" aria-pressed="${!q && key(d) === key(month)}">${d.toLocaleDateString("en-US", { month: "short" })}<span class="unseen"> ${d.getFullYear()}, </span><small>${n ? `${n} ${n === 1 ? "show" : "shows"}` : "None yet"}</small></button>`; }).join("");
       const on = months.querySelector("[aria-pressed=true]"); if (on) months.scrollLeft = on.offsetLeft - months.offsetLeft - 60;
       seriesEl.innerHTML = [["all", "All shows"], ...Object.entries(SITE.series).map(([k, v]) => [k, v.label])].map(([k, l]) => `<button type="button" data-s="${k}" aria-pressed="${k === series}">${k === "all" ? "" : `<i class="dot ${SITE.series[k].cls}"></i>`}${l}</button>`).join("");
       page.classList.toggle("searching", q.length > 1);
@@ -449,7 +450,7 @@ const PAGES = {
         const hits = daysOf(wanted().filter(e => finds(e, q)));
         const soon = hits.filter(x => x.at >= day0), past = hits.filter(x => x.at < day0).reverse();
         title.textContent = "Search";
-        list.innerHTML = `<div class="agenda">${soon.length ? `<h3>Coming up</h3>${soon.map(row).join("")}` : ""}${past.length ? `<h3>Past shows</h3>${past.map(row).join("")}` : ""}${hits.length ? "" : `<div class="cal-none"><p>No ${name}shows match “${esc(find.value.trim())}”.</p><button type="button" data-clear>Clear search</button></div>`}</div>`;
+        list.innerHTML = `<div class="agenda">${soon.length ? `<h3>Coming up</h3>${soon.map(x => row(x)).join("")}` : ""}${past.length ? `<h3>Past shows</h3>${past.map(x => row(x)).join("")}` : ""}${hits.length ? "" : `<div class="cal-none"><p>No ${name}shows match “${esc(find.value.trim())}”.</p><button type="button" data-clear>Clear search</button></div>`}</div>`;
         return;
       }
       title.textContent = long(month);
@@ -460,11 +461,11 @@ const PAGES = {
       for (let i = 0, n = 0; i < Math.ceil((lead + size) / 7) * 7; i++) { const d = new Date(month.getFullYear(), month.getMonth(), 1 - lead + i), x = here.find(x => +x.at === +d); html += cell(d, x, x ? n++ : 0); }
       cal.innerHTML = none + html;
       cal.classList.remove("fresh"); cal.offsetWidth; cal.classList.add("fresh");
-      list.innerHTML = here.length ? `<div class="agenda">${here.map(row).join("")}</div>` : `<div class="agenda list-none">${none}</div>`;
+      list.innerHTML = here.length ? `<div class="agenda">${here.map(x => row(x, "h3")).join("")}</div>` : `<div class="agenda list-none">${none}</div>`;
     };
-    const go = d => { // the lights go down, the month changes, the lights come up
+    const go = (d, from) => { // from: the button that was pressed, if drawing replaces it. The lights go down, the month changes, the lights come up
       month = d; find.value = ""; history.replaceState(null, "", "#" + key(d));
-      page.classList.add("turning"); setTimeout(() => { draw(); page.classList.remove("turning"); }, calm() ? 0 : 220);
+      page.classList.add("turning"); setTimeout(() => { const held = from && document.activeElement === from; draw(); if (held) months.querySelector("[aria-pressed=true]").focus({ preventScroll: true }); page.classList.remove("turning"); }, calm() ? 0 : 220);
     };
     const step = n => go(new Date(month.getFullYear(), month.getMonth() + n, 1));
 
@@ -472,7 +473,7 @@ const PAGES = {
     find.addEventListener("input", draw);
     page.addEventListener("click", ev => {
       const b = ev.target.closest("button"); if (!b) return; const d = b.dataset;
-      if (d.m) go(toDate(d.m + "-01"));
+      if (d.m) go(toDate(d.m + "-01"), b);
       else if (d.s) { series = d.s; draw(); seriesEl.querySelector(`[data-s="${series}"]`).focus({ preventScroll: true }); }
       else if (d.v) { page.dataset.view = d.v; $("cal-view").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); if (find.value) { find.value = ""; draw(); } }
       else if ("clear" in d) { find.value = ""; draw(); find.focus(); }
@@ -540,7 +541,7 @@ const PAGES = {
 
     // phones: the date and the ticket button stay within reach whenever the main button is off the screen
     if (sell && "IntersectionObserver" in window) {
-      document.body.insertAdjacentHTML("beforeend", `<div class="buy"><p><b>${many || !one ? esc(runDates(ps)) : ps[0].at.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</b>${one ? time(ps[0]) : `${ps.length} showings`}</p>${tix}</div>`);
+      document.body.insertAdjacentHTML("beforeend", `<div class="buy" role="region" aria-label="Tickets"><p><b>${many || !one ? esc(runDates(ps)) : ps[0].at.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</b>${one ? time(ps[0]) : `${ps.length} showings`}</p>${tix}</div>`);
       const bar = document.body.lastElementChild;
       new IntersectionObserver(es => { const on = !es[es.length - 1].isIntersecting; bar.classList.toggle("on", on); document.body.classList.toggle("buying", on); }).observe(el.querySelector(".cal-acts .tix"));
     }
